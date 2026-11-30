@@ -10,7 +10,7 @@
   <link rel="preload" href="assets/base.webp" as="image" type="image/webp">
   <link rel="preload" href="assets/wear-0.webp" as="image" type="image/webp">
   <link rel="preload" href="assets/sheet.webp" as="image" type="image/webp">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <!-- Full-viewport hero -->
@@ -113,6 +113,7 @@
         <img class="plate wear" id="wearPlate1" data-index="1" src="assets/wear-1.webp" alt="Model wearing Ridge Fleece in Sage" width="2048" height="1360" decoding="async" draggable="false">
         <img class="plate wear" id="wearPlate2" data-index="2" src="assets/wear-2.webp" alt="Model wearing Drift Shell in Light Grey" width="2048" height="1360" decoding="async" draggable="false">
         <img class="plate wear" id="wearPlate3" data-index="3" src="assets/wear-3.webp" alt="Model wearing Harbor Parka in Navy" width="2048" height="1360" decoding="async" draggable="false">
+        <div class="lookbook-head-mask" id="lookbookHeadMask" hidden aria-hidden="true"></div>
         <img class="lookbook-face-overlay" id="lookbookFaceOverlay" alt="" hidden draggable="false">
       </div>
     </div>
@@ -478,10 +479,13 @@
         <!-- Left: Live Interactive Full-Body Preview -->
         <div class="studio-preview-col">
           <div class="studio-preview-top">
-            <span class="studio-field-label" data-i18n="studio.baseModelLabel">Base Character</span>
             <div class="segmented-control segmented-control--sm" id="studioGenderGroup" role="group" aria-label="Base Character">
               <button type="button" class="segmented-control__btn is-active" data-studio-gender="male" aria-pressed="true" data-i18n="character.male">Male</button>
               <button type="button" class="segmented-control__btn" data-studio-gender="female" aria-pressed="false" data-i18n="character.female">Female</button>
+            </div>
+            <div class="segmented-control segmented-control--sm" id="studioViewGroup" role="group" aria-label="Preview Zoom">
+              <button type="button" class="segmented-control__btn is-active" data-studio-view="full" aria-pressed="true" data-i18n="studio.viewFull">Full Body</button>
+              <button type="button" class="segmented-control__btn" data-studio-view="head" aria-pressed="false" data-i18n="studio.viewHead">Face Zoom</button>
             </div>
           </div>
 
@@ -691,11 +695,23 @@
                     <input type="checkbox" id="ctrlVisible" checked>
                     <span data-i18n="studio.layerVisible">Show layer</span>
                   </label>
+                  <button type="button" class="studio-mini-btn studio-mini-btn--primary" id="ctrlAutoMixBtn" hidden data-i18n="studio.autoFitFace">Auto Mix</button>
                   <button type="button" class="studio-mini-btn" id="ctrlResetLayer" data-i18n="studio.resetLayer">Reset fit</button>
                 </div>
               </div>
 
-              <!-- Garment Background Removal Controls (Top, Pants, Shoes) -->
+              <!-- Face Integration Mode (Auto Face Mix vs Replace Head) -->
+              <div class="studio-face-row" id="ctrlFaceStyleBlock" hidden>
+                <div class="studio-field">
+                  <span class="studio-field-label" data-i18n="studio.faceStyleLabel">Face integration</span>
+                  <div class="segmented-control segmented-control--sm" id="faceStyleGroup" role="group">
+                    <button type="button" class="segmented-control__btn is-active" data-face-style="mix" aria-pressed="true" data-i18n="studio.faceStyleMix">Auto Face Mix</button>
+                    <button type="button" class="segmented-control__btn" data-face-style="head" aria-pressed="false" data-i18n="studio.faceStyleHead">Replace Head</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Background Removal Controls (Top, Pants, Shoes, and Replace Head mode) -->
               <div class="studio-bg-row" id="ctrlBgBlock" hidden>
                 <label class="studio-check">
                   <input type="checkbox" id="ctrlAutoBg" checked>
@@ -770,13 +786,45 @@
                   <input type="range" id="ctrlOpacity" min="20" max="100" step="1" value="100">
                 </div>
 
-                <!-- Face-only Blend Controls -->
+                <!-- Face-only Auto-Mix & Framing Controls -->
+                <div class="studio-slider-row" id="ctrlSkinMatchRow" hidden>
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.skinMatch">Auto-mix tone</span>
+                    <output id="valSkinMatch">72%</output>
+                  </div>
+                  <input type="range" id="ctrlSkinMatch" min="0" max="100" step="2" value="72">
+                </div>
+
+                <div class="studio-slider-row" id="ctrlFaceZoomRow" hidden>
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.faceZoom">Photo zoom</span>
+                    <output id="valFaceZoom">100%</output>
+                  </div>
+                  <input type="range" id="ctrlFaceZoom" min="70" max="220" step="2" value="100">
+                </div>
+
+                <div class="studio-slider-row" id="ctrlFaceCropYRow" hidden>
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.faceCropY">Photo vertical shift</span>
+                    <output id="valFaceCropY">0%</output>
+                  </div>
+                  <input type="range" id="ctrlFaceCropY" min="-35" max="35" step="1" value="0">
+                </div>
+
+                <div class="studio-slider-row" id="ctrlChinTrimRow" hidden>
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.faceChinTrim">Trim shirt / bottom</span>
+                    <output id="valChinTrim">18%</output>
+                  </div>
+                  <input type="range" id="ctrlChinTrim" min="0" max="55" step="1" value="18">
+                </div>
+
                 <div class="studio-slider-row" id="ctrlFeatherRow" hidden>
                   <div class="studio-slider-label">
                     <span data-i18n="studio.feather">Edge blend</span>
-                    <output id="valFeather">32%</output>
+                    <output id="valFeather">36%</output>
                   </div>
-                  <input type="range" id="ctrlFeather" min="5" max="75" step="1" value="32">
+                  <input type="range" id="ctrlFeather" min="12" max="62" step="1" value="36">
                 </div>
 
                 <div class="studio-slider-row" id="ctrlBrightnessRow" hidden>
@@ -821,8 +869,8 @@
     </div>
   </div>
 
-  <script src="i18n.js?v=3" defer></script>
-  <script src="studio.js?v=3" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <script src="i18n.js?v=4" defer></script>
+  <script src="studio.js?v=4" defer></script>
+  <script src="app.js?v=4" defer></script>
 </body>
 </html>
