@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fashion Live Mockup</title>
+  <meta name="description" content="Fashion Live Mockup — interactive virtual try-on menswear outerwear showcase with Web Animations API garment flight and crossfade.">
+  <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/base.webp" as="image" type="image/webp">
+  <link rel="preload" href="assets/wear-0.webp" as="image" type="image/webp">
+  <link rel="preload" href="assets/sheet.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+  <!-- Full-viewport hero -->
+  <main class="hero" id="hero" aria-label="Fashion Live Mockup virtual try-on outerwear hero">
+    <!-- Hero Navigation pinned to the top -->
+    <nav class="hero-nav" id="heroNav" aria-label="Store navigation">
+      <button
+        type="button"
+        class="nav-collections"
+        id="collectionsBtn"
+        aria-haspopup="dialog"
+        aria-controls="collectionsModal"
+      >
+        <span>Collections</span>
+        <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3.5 l3 3 3-3"/>
+        </svg>
+      </button>
+
+      <a href="#hero" class="nav-wordmark" id="wordmark" aria-label="Fashion Live Mockup">Fashion Live Mockup</a>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="nav-icon-btn"
+          id="accountBtn"
+          aria-label="About this demo"
+          aria-haspopup="dialog"
+          aria-controls="aboutModal"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4.5 20.5 c1.2-3.8 4-5.5 7.5-5.5 s6.3 1.7 7.5 5.5 z"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="nav-icon-btn nav-bag-btn"
+          id="bagBtn"
+          aria-label="Shopping bag, 0 items"
+          aria-haspopup="dialog"
+          aria-controls="bagModal"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 8 h14 l-1 12.5 H6 z"/>
+            <path d="M8.5 10 V6.8 a3.5 3.5 0 0 1 7 0 V10"/>
+          </svg>
+          <span class="bag-badge" id="bagBadge" aria-hidden="true">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Studio model plates layer -->
+    <div class="plates" id="platesStage" aria-hidden="true">
+      <div class="plate-wrap" id="plateWrap">
+        <img class="plate base" id="basePlate" src="assets/base.webp" alt="" width="2048" height="1360" decoding="async" fetchpriority="high" draggable="false">
+        <img class="plate wear on" id="wearPlate0" data-index="0" src="assets/wear-0.webp" alt="Model wearing Alpine Puffer in Ice Grey" width="2048" height="1360" decoding="async" fetchpriority="high" draggable="false">
+        <img class="plate wear" id="wearPlate1" data-index="1" src="assets/wear-1.webp" alt="Model wearing Ridge Fleece in Sage" width="2048" height="1360" decoding="async" draggable="false">
+        <img class="plate wear" id="wearPlate2" data-index="2" src="assets/wear-2.webp" alt="Model wearing Drift Shell in Light Grey" width="2048" height="1360" decoding="async" draggable="false">
+        <img class="plate wear" id="wearPlate3" data-index="3" src="assets/wear-3.webp" alt="Model wearing Harbor Parka in Navy" width="2048" height="1360" decoding="async" draggable="false">
+      </div>
+    </div>
+
+    <!-- Product packshot rail (z-index 2) -->
+    <div class="rail" id="rail" aria-label="Upcoming jackets rail"></div>
+
+    <!-- Flying garment transition layer (z-index 4) -->
+    <div class="flyer-layer" id="flyerLayer" aria-hidden="true"></div>
+
+    <!-- Left copy column (z-index 3) -->
+    <section class="copy" id="copyCol" aria-label="Active outerwear product">
+      <p class="eyebrow">NEW SEASON</p>
+      <h1 class="title-mask" id="titleMask"><span class="title-text">Alpine Puffer</span></h1>
+      <div class="price-mask" id="priceMask"><span class="price-text">$238.00</span></div>
+      <button type="button" class="shop-btn" id="shopNowBtn" aria-haspopup="dialog" aria-controls="detailsModal">
+        <span>Shop Now</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 8 h11"/>
+          <path d="M9 4 l4 4-4 4"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Pagination dashes -->
+    <div class="dots" id="dots" role="tablist" aria-label="Select jacket">
+      <button type="button" class="dot active" data-index="0" role="tab" aria-selected="true" aria-label="Alpine Puffer"></button>
+      <button type="button" class="dot" data-index="1" role="tab" aria-selected="false" aria-label="Ridge Fleece"></button>
+      <button type="button" class="dot" data-index="2" role="tab" aria-selected="false" aria-label="Drift Shell"></button>
+      <button type="button" class="dot" data-index="3" role="tab" aria-selected="false" aria-label="Harbor Parka"></button>
+    </div>
+
+    <!-- Decorative right-edge scroll indicator (desktop) -->
+    <div class="edge-indicator" id="edgeIndicator" aria-hidden="true"></div>
+
+    <!-- Cart summary pill -->
+    <div class="cart-pill" id="cartPill" role="region" aria-label="Active product quick bar">
+      <div class="pill-thumb" id="pillThumb" aria-hidden="true">
+        <div class="pill-thumb-img" id="pillThumbImg"></div>
+      </div>
+      <div class="pill-meta" id="pillMeta">
+        <div class="pill-name" id="pillName">Alpine Puffer Jacket</div>
+        <div class="pill-sub" id="pillSub">Ice Grey</div>
+      </div>
+      <div class="pill-price" id="pillPrice">$238.00</div>
+      <button type="button" class="pill-add-btn" id="pillAddBtn" aria-haspopup="dialog" aria-controls="detailsModal">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 5.5 h9 l-.7 8 h-7.6 z"/>
+          <path d="M6 7 V4.6 a2 2 0 0 1 4 0 V7"/>
+        </svg>
+        <span>Add to cart</span>
+      </button>
+    </div>
+
+    <!-- Explicit prev/next, drag cue & pause/play controls -->
+    <div class="stage-controls" id="stageControls" role="group" aria-label="Jacket carousel controls">
+      <button type="button" class="ctrl-btn ctrl-prev" id="prevBtn" aria-label="Previous jacket">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3.5 L5.5 8 L10 12.5"/>
+        </svg>
+      </button>
+
+      <span class="drag-hint" id="dragHint" aria-hidden="true">
+        <span>Drag to explore</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 8 h11"/>
+          <path d="M9 4 l4 4-4 4"/>
+        </svg>
+      </span>
+
+      <button type="button" class="ctrl-btn ctrl-next" id="nextBtn" aria-label="Next jacket">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.5 L10.5 8 L6 12.5"/>
+        </svg>
+      </button>
+
+      <button type="button" class="ctrl-btn ctrl-pause" id="pauseBtn" aria-label="Pause automatic rotation" aria-pressed="false">
+        <svg class="icon-pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <rect x="4.5" y="3.5" width="2.2" height="9" rx="0.8"/>
+          <rect x="9.3" y="3.5" width="2.2" height="9" rx="0.8"/>
+        </svg>
+        <svg class="icon-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" hidden>
+          <path d="M5 3.3 L12.5 8 L5 12.7 Z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Loading reveal tile overlay -->
+    <div class="tiles" id="tiles" aria-hidden="true"></div>
+
+    <!-- Accessible live announcements -->
+    <div class="sr-only" id="liveAnnouncer" aria-live="polite" aria-atomic="true"></div>
+  </main>
+
+  <!-- Collections Modal -->
+  <div class="demo-modal-backdrop" id="collectionsBackdrop" hidden>
+    <div
+      class="demo-modal demo-modal--collections"
+      id="collectionsModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="collectionsModalTitle"
+    >
+      <div class="demo-modal__header">
+        <div>
+          <p class="demo-modal__eyebrow">NEW SEASON · OUTERWEAR</p>
+          <h2 class="demo-modal__title" id="collectionsModalTitle">Collections</h2>
+        </div>
+        <button type="button" class="demo-modal__close" data-close-modal="collections" aria-label="Close Collections dialog">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4.5 4.5 L13.5 13.5 M13.5 4.5 L4.5 13.5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="demo-modal__body">
+        <div class="collections-grid" id="collectionsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Details Modal -->
+  <div class="demo-modal-backdrop" id="detailsBackdrop" hidden>
+    <div
+      class="demo-modal demo-modal--details"
+      id="detailsModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detailsModalTitle"
+    >
+      <div class="demo-modal__header">
+        <div>
+          <p class="demo-modal__eyebrow">PRODUCT DETAILS</p>
+          <h2 class="demo-modal__title" id="detailsModalTitle">Alpine Puffer Jacket</h2>
+        </div>
+        <button type="button" class="demo-modal__close" data-close-modal="details" aria-label="Close Product Details dialog">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4.5 4.5 L13.5 13.5 M13.5 4.5 L4.5 13.5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="demo-modal__body details-layout">
+        <div class="details-visual" aria-hidden="true">
+          <div class="details-packshot" id="detailsPackshot"></div>
+        </div>
+        <div class="details-info">
+          <div class="details-price-row">
+            <span class="details-price" id="detailsPrice">$238.00</span>
+            <span class="details-color" id="detailsColor">Ice Grey</span>
+          </div>
+          <p class="details-desc" id="detailsDesc"></p>
+
+          <div class="details-size-block">
+            <div class="details-size-header">
+              <span id="sizeGroupLabel" class="details-size-label">Select size</span>
+              <span class="details-size-selected" id="detailsSizeSelected">Size: M</span>
+            </div>
+            <div class="size-grid" id="sizeGrid" role="radiogroup" aria-labelledby="sizeGroupLabel">
+              <button type="button" class="size-btn" data-size="XS" role="radio" aria-checked="false">XS</button>
+              <button type="button" class="size-btn" data-size="S" role="radio" aria-checked="false">S</button>
+              <button type="button" class="size-btn is-selected" data-size="M" role="radio" aria-checked="true">M</button>
+              <button type="button" class="size-btn" data-size="L" role="radio" aria-checked="false">L</button>
+              <button type="button" class="size-btn" data-size="XL" role="radio" aria-checked="false">XL</button>
+            </div>
+          </div>
+
+          <button type="button" class="details-add-btn" id="detailsAddToCartBtn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 5.5 h9 l-.7 8 h-7.6 z"/>
+              <path d="M6 7 V4.6 a2 2 0 0 1 4 0 V7"/>
+            </svg>
+            <span>Add to cart</span>
+          </button>
+
+          <p class="demo-notice">Demonstration storefront — selections are saved in your browser bag only. No real payment or order is sent.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shopping Bag Modal -->
+  <div class="demo-modal-backdrop" id="bagBackdrop" hidden>
+    <div
+      class="demo-modal demo-modal--bag"
+      id="bagModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bagModalTitle"
+    >
+      <div class="demo-modal__header">
+        <div>
+          <p class="demo-modal__eyebrow">LOCAL DEMO BAG</p>
+          <h2 class="demo-modal__title" id="bagModalTitle">Shopping Bag</h2>
+        </div>
+        <button type="button" class="demo-modal__close" data-close-modal="bag" aria-label="Close Shopping Bag dialog">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4.5 4.5 L13.5 13.5 M13.5 4.5 L4.5 13.5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="bag-demo-banner">
+        <strong>Demonstration only:</strong> Bag items stay in your browser's local storage. No real payment or order is sent.
+      </div>
+      <div class="demo-modal__body bag-body" id="bagBody"></div>
+      <div class="bag-footer" id="bagFooter">
+        <div class="bag-subtotal-row">
+          <span class="bag-subtotal-label">Subtotal</span>
+          <span class="bag-subtotal-value" id="bagSubtotal">$0.00</span>
+        </div>
+        <div class="bag-footer-actions">
+          <button type="button" class="bag-secondary-btn" id="bagContinueBtn">Continue exploring</button>
+          <button type="button" class="bag-clear-btn" id="bagClearBtn" hidden>Clear bag</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About This Demo Modal -->
+  <div class="demo-modal-backdrop" id="aboutBackdrop" hidden>
+    <div
+      class="demo-modal demo-modal--about"
+      id="aboutModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="aboutModalTitle"
+    >
+      <div class="demo-modal__header">
+        <div>
+          <p class="demo-modal__eyebrow">DEMO INFORMATION</p>
+          <h2 class="demo-modal__title" id="aboutModalTitle">About this demo</h2>
+        </div>
+        <button type="button" class="demo-modal__close" data-close-modal="about" aria-label="Close About this demo dialog">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4.5 4.5 L13.5 13.5 M13.5 4.5 L4.5 13.5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="demo-modal__body about-body">
+        <p>
+          <strong>Fashion Live Mockup</strong> is an interactive menswear outerwear storefront showcase built with static HTML, CSS, and vanilla JavaScript using the Web Animations API.
+        </p>
+        <h3>Pre-rendered studio imagery</h3>
+        <p>
+          Each look uses pre-rendered studio photography plates paired with a 2×2 transparent ghost-mannequin packshot sprite sheet. Garment swaps animate a packshot glide onto the model's torso while cross-dissolving between pre-rendered worn plates. No personal-photo uploads, camera capture, or live AI try-on processing occurs.
+        </p>
+        <h3>Controls</h3>
+        <ul class="about-list">
+          <li><strong>Scroll wheel / Trackpad:</strong> Step forward (down) or backward (up) one jacket per gesture.</li>
+          <li><strong>Drag or Swipe:</strong> Drag horizontally or swipe vertically on the studio stage.</li>
+          <li><strong>Keyboard:</strong> Use Arrow keys or Page Up / Page Down to step jackets; Escape closes dialogs.</li>
+          <li><strong>Buttons &amp; Rail:</strong> Click any packshot on the right rail, pagination dashes, Previous/Next controls, or Pause/Play.</li>
+          <li><strong>Collections &amp; Bag:</strong> Browse all four looks in Collections, choose sizes XS–XL in Product Details, and manage items in the browser-local demo bag.</li>
+        </ul>
+        <p class="demo-notice">
+          This is a static interface demonstration with no account sign-in, backend server, or checkout processing.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=2" defer></script>
+</body>
+</html>
