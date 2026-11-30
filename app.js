@@ -5,53 +5,117 @@
   const PLATE_H = 1360;
   const SHEET_SIZE = 2048;
   const BAG_STORAGE_KEY = "fashion_live_mockup_bag_v1";
+  const LANG_STORAGE_KEY = "fashion_live_mockup_lang_v1";
+  const GENDER_STORAGE_KEY = "fashion_live_mockup_gender_v1";
   const VALID_SIZES = ["XS", "S", "M", "L", "XL"];
 
-  const PRODUCTS = [
-    {
-      id: 0,
-      title: "Alpine Puffer",
-      price: "$238.00",
-      priceNum: 238,
-      pillName: "Alpine Puffer Jacket",
-      sub: "Ice Grey",
-      box: { x: 134, y: 79, w: 760, h: 863 },
-      desc: "Glossy ice-grey ripstop down puffer engineered for crisp cold-weather insulation with a high stand collar and concealed zip pockets."
+  const I18N = window.FASHION_I18N || {};
+
+  const MODEL_PLATES = {
+    male: {
+      base: "assets/base.webp",
+      wear: [
+        "assets/wear-0.webp",
+        "assets/wear-1.webp",
+        "assets/wear-2.webp",
+        "assets/wear-3.webp"
+      ]
     },
-    {
-      id: 1,
-      title: "Ridge Fleece",
-      price: "$148.00",
-      priceNum: 148,
-      pillName: "Ridge Fleece Jacket",
-      sub: "Sage",
-      box: { x: 1138, y: 79, w: 790, h: 863 },
-      desc: "Lofty sage-green thermal fleece zip jacket cut with raglan shoulders, a clean funnel neck, and soft elasticated cuffs for everyday layering."
-    },
-    {
-      id: 2,
-      title: "Drift Shell",
-      price: "$196.00",
-      priceNum: 196,
-      pillName: "Drift Shell Jacket",
-      sub: "Light Grey",
-      box: { x: 137, y: 1024, w: 748, h: 901 },
-      desc: "Lightweight technical hooded shell in matte light grey with sealed seams, vertical weather-resistant chest pockets, and storm-cinch cuffs."
-    },
-    {
-      id: 3,
-      title: "Harbor Parka",
-      price: "$284.00",
-      priceNum: 284,
-      pillName: "Harbor Parka",
-      sub: "Navy",
-      box: { x: 1146, y: 1011, w: 776, h: 966 },
-      desc: "Longline deep-navy hooded parka built with a snap storm placket, insulated adjustable hood, and dual bellowed front pockets."
+    female: {
+      base: "assets/female-base.webp",
+      wear: [
+        "assets/female-wear-0.webp",
+        "assets/female-wear-1.webp",
+        "assets/female-wear-2.webp",
+        "assets/female-wear-3.webp"
+      ]
     }
+  };
+
+  const PRODUCT_BASE = [
+    { id: 0, price: "$238.00", priceNum: 238, box: { x: 134, y: 79, w: 760, h: 863 } },
+    { id: 1, price: "$148.00", priceNum: 148, box: { x: 1138, y: 79, w: 790, h: 863 } },
+    { id: 2, price: "$196.00", priceNum: 196, box: { x: 137, y: 1024, w: 748, h: 901 } },
+    { id: 3, price: "$284.00", priceNum: 284, box: { x: 1146, y: 1011, w: 776, h: 966 } }
   ];
 
+  // =========================================================================
+  // Localization helpers (EN / ID)
+  // =========================================================================
+
+  function loadSavedLang() {
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === "en" || saved === "id") return saved;
+    } catch (_err) {
+      // ignore
+    }
+    return "en";
+  }
+
+  function loadSavedGender() {
+    try {
+      const saved = window.localStorage.getItem(GENDER_STORAGE_KEY);
+      if (saved === "male" || saved === "female") return saved;
+    } catch (_err) {
+      // ignore
+    }
+    return "male";
+  }
+
+  let currentLang = loadSavedLang();
+  let modelGender = loadSavedGender();
+  let stageMode = "lookbook"; // "lookbook" | "custom"
+
+  function getDict(lang = currentLang) {
+    return I18N[lang] || I18N.en;
+  }
+
+  function t(path, vars = null) {
+    const parts = path.split(".");
+    let val = getDict();
+    for (let i = 0; i < parts.length; i += 1) {
+      if (val && typeof val === "object" && parts[i] in val) {
+        val = val[parts[i]];
+      } else {
+        val = null;
+        break;
+      }
+    }
+    if (typeof val !== "string") {
+      // Fallback to English
+      let fb = I18N.en;
+      for (let i = 0; i < parts.length; i += 1) {
+        fb = fb && typeof fb === "object" ? fb[parts[i]] : null;
+      }
+      val = typeof fb === "string" ? fb : path;
+    }
+    if (!vars) return val;
+    return val.replace(/\{(\w+)\}/g, (_m, k) => (k in vars ? String(vars[k]) : ""));
+  }
+
+  function getProduct(index) {
+    const base = PRODUCT_BASE[index] || PRODUCT_BASE[0];
+    const locList = getDict().products || I18N.en.products;
+    const loc = locList[base.id] || I18N.en.products[base.id];
+    return {
+      id: base.id,
+      price: base.price,
+      priceNum: base.priceNum,
+      box: base.box,
+      title: loc.title,
+      pillName: loc.pillName,
+      sub: loc.sub,
+      desc: loc.desc
+    };
+  }
+
+  // =========================================================================
   // DOM references
+  // =========================================================================
+
   const hero = document.getElementById("hero");
+  const platesStage = document.getElementById("platesStage");
   const plateWrap = document.getElementById("plateWrap");
   const basePlate = document.getElementById("basePlate");
   const wearPlates = [
@@ -60,13 +124,23 @@
     document.getElementById("wearPlate2"),
     document.getElementById("wearPlate3")
   ];
+  const lookbookFaceOverlay = document.getElementById("lookbookFaceOverlay");
+  const customStage = document.getElementById("customStage");
+  const heroCustomCanvas = document.getElementById("heroCustomCanvas");
+
   const rail = document.getElementById("rail");
   const flyerLayer = document.getElementById("flyerLayer");
+  const heroEyebrow = document.getElementById("heroEyebrow");
   const titleMask = document.getElementById("titleMask");
   const priceMask = document.getElementById("priceMask");
   const shopNowBtn = document.getElementById("shopNowBtn");
+  const customEditBtn = document.getElementById("customEditBtn");
+  const customDownloadBtn = document.getElementById("customDownloadBtn");
+
   const dotsWrap = document.getElementById("dots");
   const dotButtons = Array.from(dotsWrap.querySelectorAll(".dot"));
+  const edgeIndicator = document.getElementById("edgeIndicator");
+
   const cartPill = document.getElementById("cartPill");
   const pillThumb = document.getElementById("pillThumb");
   const pillThumbImg = document.getElementById("pillThumbImg");
@@ -75,6 +149,12 @@
   const pillSub = document.getElementById("pillSub");
   const pillPrice = document.getElementById("pillPrice");
   const pillAddBtn = document.getElementById("pillAddBtn");
+
+  const customPill = document.getElementById("customPill");
+  const customPillThumb = document.getElementById("customPillThumb");
+  const customPillSub = document.getElementById("customPillSub");
+  const customPillEditBtn = document.getElementById("customPillEditBtn");
+
   const stageControls = document.getElementById("stageControls");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
@@ -84,12 +164,19 @@
   const tilesEl = document.getElementById("tiles");
   const liveAnnouncer = document.getElementById("liveAnnouncer");
 
-  // Navigation buttons
+  // Navigation & character switcher
   const collectionsBtn = document.getElementById("collectionsBtn");
+  const studioNavBtn = document.getElementById("studioNavBtn");
+  const navStudioDot = document.getElementById("navStudioDot");
   const wordmark = document.getElementById("wordmark");
-  const accountBtn = document.getElementById("accountBtn");
+  const navLangToggle = document.getElementById("navLangToggle");
+  const settingsBtn = document.getElementById("settingsBtn");
   const bagBtn = document.getElementById("bagBtn");
   const bagBadge = document.getElementById("bagBadge");
+
+  const charSwitcher = document.getElementById("charSwitcher");
+  const charSwitcherBtns = Array.from(charSwitcher.querySelectorAll(".char-switcher__btn"));
+  const charCustomCount = document.getElementById("charCustomCount");
 
   // Modals
   const modalRegistry = {
@@ -104,6 +191,14 @@
     bag: {
       backdrop: document.getElementById("bagBackdrop"),
       dialog: document.getElementById("bagModal")
+    },
+    settings: {
+      backdrop: document.getElementById("settingsBackdrop"),
+      dialog: document.getElementById("settingsModal")
+    },
+    studio: {
+      backdrop: document.getElementById("studioBackdrop"),
+      dialog: document.getElementById("studioModal")
     },
     about: {
       backdrop: document.getElementById("aboutBackdrop"),
@@ -126,12 +221,116 @@
   const bagSubtotal = document.getElementById("bagSubtotal");
   const bagContinueBtn = document.getElementById("bagContinueBtn");
   const bagClearBtn = document.getElementById("bagClearBtn");
+  const aboutBody = document.getElementById("aboutBody");
+
+  // Settings modal DOM
+  const settingsLangGroup = document.getElementById("settingsLangGroup");
+  const settingsModelGroup = document.getElementById("settingsModelGroup");
+  const settingsMotionGroup = document.getElementById("settingsMotionGroup");
+  const settingsMotionDesc = document.getElementById("settingsMotionDesc");
+  const settingsOpenStudioBtn = document.getElementById("settingsOpenStudioBtn");
+  const settingsResetStudioBtn = document.getElementById("settingsResetStudioBtn");
+  const settingsOpenAboutBtn = document.getElementById("settingsOpenAboutBtn");
+
+  // Studio modal DOM
+  const studioGenderGroup = document.getElementById("studioGenderGroup");
+  const studioCanvasWrap = document.getElementById("studioCanvasWrap");
+  const studioCanvas = document.getElementById("studioCanvas");
+  const studioCanvasHint = document.getElementById("studioCanvasHint");
+  const studioClearAllBtn = document.getElementById("studioClearAllBtn");
+  const studioDownloadBtn = document.getElementById("studioDownloadBtn");
+  const studioApplyBtn = document.getElementById("studioApplyBtn");
+  const studioTabsWrap = document.getElementById("studioTabs");
+  const studioTabBtns = Array.from(studioTabsWrap.querySelectorAll(".studio-tab"));
+  const studioPanels = {
+    character: document.getElementById("studioPanelCharacter"),
+    top: document.getElementById("studioPanelTop"),
+    pants: document.getElementById("studioPanelPants"),
+    shoes: document.getElementById("studioPanelShoes")
+  };
+  const charModeGroup = document.getElementById("charModeGroup");
+  const uploadBlockFace = document.getElementById("uploadBlockFace");
+  const uploadBlockCharacter = document.getElementById("uploadBlockCharacter");
+
+  const slotDom = {
+    face: {
+      input: document.getElementById("inputFace"),
+      empty: document.getElementById("emptyFace"),
+      preview: document.getElementById("previewFace"),
+      thumb: document.getElementById("thumbFace"),
+      name: document.getElementById("nameFace"),
+      status: document.getElementById("statusFace")
+    },
+    character: {
+      input: document.getElementById("inputCharacter"),
+      empty: document.getElementById("emptyCharacter"),
+      preview: document.getElementById("previewCharacter"),
+      thumb: document.getElementById("thumbCharacter"),
+      name: document.getElementById("nameCharacter"),
+      status: document.getElementById("statusCharacter")
+    },
+    top: {
+      input: document.getElementById("inputTop"),
+      empty: document.getElementById("emptyTop"),
+      preview: document.getElementById("previewTop"),
+      thumb: document.getElementById("thumbTop"),
+      name: document.getElementById("nameTop"),
+      status: document.getElementById("statusTop")
+    },
+    pants: {
+      input: document.getElementById("inputPants"),
+      empty: document.getElementById("emptyPants"),
+      preview: document.getElementById("previewPants"),
+      thumb: document.getElementById("thumbPants"),
+      name: document.getElementById("namePants"),
+      status: document.getElementById("statusPants")
+    },
+    shoes: {
+      input: document.getElementById("inputShoes"),
+      empty: document.getElementById("emptyShoes"),
+      preview: document.getElementById("previewShoes"),
+      thumb: document.getElementById("thumbShoes"),
+      name: document.getElementById("nameShoes"),
+      status: document.getElementById("statusShoes")
+    }
+  };
+
+  // Studio fine-tune controls
+  const studioAdjustments = document.getElementById("studioAdjustments");
+  const ctrlVisible = document.getElementById("ctrlVisible");
+  const ctrlResetLayer = document.getElementById("ctrlResetLayer");
+  const ctrlBgBlock = document.getElementById("ctrlBgBlock");
+  const ctrlAutoBg = document.getElementById("ctrlAutoBg");
+  const ctrlBgTolRow = document.getElementById("ctrlBgTolRow");
+  const ctrlBgTol = document.getElementById("ctrlBgTol");
+  const valBgTol = document.getElementById("valBgTol");
+  const ctrlShoeBlock = document.getElementById("ctrlShoeBlock");
+  const shoePairGroup = document.getElementById("shoePairGroup");
+  const ctrlShoeSpacingRow = document.getElementById("ctrlShoeSpacingRow");
+  const ctrlShoeSpacing = document.getElementById("ctrlShoeSpacing");
+  const valShoeSpacing = document.getElementById("valShoeSpacing");
+  const ctrlScale = document.getElementById("ctrlScale");
+  const valScale = document.getElementById("valScale");
+  const ctrlX = document.getElementById("ctrlX");
+  const valX = document.getElementById("valX");
+  const ctrlY = document.getElementById("ctrlY");
+  const valY = document.getElementById("valY");
+  const ctrlRotation = document.getElementById("ctrlRotation");
+  const valRotation = document.getElementById("valRotation");
+  const ctrlOpacity = document.getElementById("ctrlOpacity");
+  const valOpacity = document.getElementById("valOpacity");
+  const ctrlFeatherRow = document.getElementById("ctrlFeatherRow");
+  const ctrlFeather = document.getElementById("ctrlFeather");
+  const valFeather = document.getElementById("valFeather");
+  const ctrlBrightnessRow = document.getElementById("ctrlBrightnessRow");
+  const ctrlBrightness = document.getElementById("ctrlBrightness");
+  const valBrightness = document.getElementById("valBrightness");
 
   // Reduced motion media query
   const reducedMotionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
   let prefersReducedMotion = reducedMotionMQ.matches;
 
-  // Core garment state machine — tracks transitionTarget separately from active & queuedTarget
+  // Core garment state machine
   let active = 0;
   let displayed = 0;
   let transitionTarget = null;
@@ -169,14 +368,33 @@
   let dragMoved = false;
   let suppressNextPackshotClick = false;
 
+  // Studio UI state
+  let activeStudioTab = "character"; // "character" | "top" | "pants" | "shoes"
+  let studioCanvasDragging = false;
+  let studioDragStartClientX = 0;
+  let studioDragStartClientY = 0;
+  let studioDragStartPosX = 50;
+  let studioDragStartPosY = 50;
+  let bgTolDebounce = null;
+
   // Cached metrics
   let metrics = null;
 
   // Shopping bag state
   let bagItems = loadBag();
 
+  // Try-On Studio Engine instance
+  const studio = new window.FashionTryOnStudio({
+    initialGender: modelGender,
+    onChange: () => {
+      syncStudioUI();
+      syncHeroCustomVisuals();
+      syncCharacterSwitcherUI();
+    }
+  });
+
   // =========================================================================
-  // Packshot sprite helpers
+  // Packshot sprite helpers & announcer
   // =========================================================================
 
   function applyPackshotCrop(el, box, scale) {
@@ -199,6 +417,291 @@
     window.requestAnimationFrame(() => {
       liveAnnouncer.textContent = message;
     });
+  }
+
+  // =========================================================================
+  // Language Application (EN / ID)
+  // =========================================================================
+
+  function renderAboutBody() {
+    if (!aboutBody) return;
+    aboutBody.innerHTML = `
+      <p>${t("about.p1")}</p>
+      <h3>${t("about.h1")}</h3>
+      <p>${t("about.p2")}</p>
+      <h3>${t("about.h2")}</h3>
+      <ul class="about-list">
+        <li>${t("about.li1")}</li>
+        <li>${t("about.li2")}</li>
+        <li>${t("about.li3")}</li>
+        <li>${t("about.li4")}</li>
+        <li>${t("about.li5")}</li>
+      </ul>
+      <p class="demo-notice">${t("about.notice")}</p>
+    `;
+  }
+
+  function applyLanguage(lang, notify = false) {
+    currentLang = lang === "id" ? "id" : "en";
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    } catch (_err) {
+      // ignore
+    }
+
+    document.documentElement.lang = currentLang;
+    document.title = t("meta.title");
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.setAttribute("content", t("meta.description"));
+
+    // Update all declarative [data-i18n] elements
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key) {
+        el.textContent = t(key);
+      }
+    });
+
+    // Update aria-labels & tooltips
+    navLangToggle.setAttribute("aria-label", t("nav.langToggleLabel"));
+    studioNavBtn.setAttribute("aria-label", t("nav.studio"));
+    settingsBtn.setAttribute("aria-label", t("nav.settings"));
+    charSwitcher.setAttribute("aria-label", t("character.label"));
+    prevBtn.setAttribute("aria-label", t("hero.prevJacket"));
+    nextBtn.setAttribute("aria-label", t("hero.nextJacket"));
+
+    const closeAriaMap = {
+      closeCollectionsBtn: "collections.close",
+      closeDetailsBtn: "details.close",
+      closeBagBtn: "bag.close",
+      closeSettingsBtn: "settings.close",
+      closeStudioBtn: "studio.close",
+      closeAboutBtn: "about.close"
+    };
+    Object.entries(closeAriaMap).forEach(([id, key]) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.setAttribute("aria-label", t(key));
+    });
+
+    // Sync EN/ID toggle buttons in navbar & settings
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      const isActive = btn.dataset.lang === currentLang;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    // Refresh dynamic translated UI
+    dotButtons.forEach((dot, idx) => {
+      dot.setAttribute("aria-label", getProduct(idx).title);
+    });
+
+    updateBagBadge();
+    updatePauseButtonUI();
+    updateSettingsUI();
+    renderAboutBody();
+
+    if (stageMode === "lookbook") {
+      updateLookbookText(displayed);
+      if (!swapping) buildRail(active, false);
+    } else {
+      updateCustomStageText();
+    }
+
+    if (activeDemoModal === "collections") renderCollectionsModal();
+    if (activeDemoModal === "details") populateDetailsModal(detailsProductId, detailsSelectedSize);
+    if (activeDemoModal === "bag") renderBagModal();
+    syncStudioUI();
+
+    if (notify) {
+      announce(t("announce.langSwitched"));
+    }
+  }
+
+  // =========================================================================
+  // Male / Female Studio Model Switching & Custom Outfit Stage Mode
+  // =========================================================================
+
+  function setModelGender(gender, notify = false) {
+    const target = gender === "female" ? "female" : "male";
+    const changed = target !== modelGender;
+    modelGender = target;
+    try {
+      window.localStorage.setItem(GENDER_STORAGE_KEY, modelGender);
+    } catch (_err) {
+      // ignore
+    }
+
+    const plateSet = MODEL_PLATES[modelGender];
+    const applyPlates = () => {
+      basePlate.src = plateSet.base;
+      wearPlates.forEach((plate, idx) => {
+        plate.src = plateSet.wear[idx];
+      });
+    };
+
+    if (changed && !prefersReducedMotion && stageMode === "lookbook") {
+      // Preload active plate before gentle crossfade so there is no blank flash
+      const preload = new Image();
+      preload.onload = () => {
+        applyPlates();
+        plateWrap.animate([{ opacity: 0.72 }, { opacity: 1 }], {
+          duration: 260,
+          easing: "cubic-bezier(.22,.61,.36,1)"
+        });
+      };
+      preload.onerror = applyPlates;
+      preload.src = plateSet.wear[active] || plateSet.base;
+    } else {
+      applyPlates();
+    }
+
+    studio.setBaseGender(modelGender);
+    updateSettingsUI();
+    syncCharacterSwitcherUI();
+    syncLookbookFaceOverlay();
+
+    if (notify) {
+      announce(
+        t("announce.modelSwitched", {
+          model: modelGender === "female" ? t("character.female") : t("character.male")
+        })
+      );
+    }
+  }
+
+  function setStageMode(mode, notify = false) {
+    const next = mode === "custom" ? "custom" : "lookbook";
+    stageMode = next;
+    const isCustom = stageMode === "custom";
+
+    platesStage.hidden = isCustom;
+    rail.hidden = isCustom;
+    dotsWrap.hidden = isCustom;
+    edgeIndicator.hidden = isCustom;
+    stageControls.hidden = isCustom;
+    cartPill.hidden = isCustom;
+    shopNowBtn.hidden = isCustom;
+
+    customStage.hidden = !isCustom;
+    customPill.hidden = !isCustom;
+    customEditBtn.hidden = !isCustom;
+    customDownloadBtn.hidden = !isCustom;
+
+    if (isCustom) {
+      clearAutoplayTimer();
+      updateCustomStageText();
+      syncHeroCustomVisuals();
+    } else {
+      heroEyebrow.textContent = t("hero.eyebrow");
+      updateLookbookText(displayed);
+      applyLayout(true);
+      scheduleAutoplay();
+    }
+
+    syncCharacterSwitcherUI();
+
+    if (notify) {
+      announce(isCustom ? t("announce.outfitModeSwitched") : t("announce.lookbookModeSwitched"));
+    }
+  }
+
+  function updateLookbookText(index) {
+    const product = getProduct(index);
+    heroEyebrow.textContent = t("hero.eyebrow");
+    const titleSpan = titleMask.querySelector(".title-text");
+    if (titleSpan) titleSpan.textContent = product.title;
+    const priceSpan = priceMask.querySelector(".price-text");
+    if (priceSpan) priceSpan.textContent = product.price;
+    updatePillContent(index);
+  }
+
+  function updateCustomStageText() {
+    const count = studio.getActiveCustomLayerCount();
+    heroEyebrow.textContent = t("hero.eyebrowCustom");
+
+    titleMask.innerHTML = "";
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "title-text";
+    titleSpan.textContent = t("hero.customTitle");
+    titleMask.appendChild(titleSpan);
+
+    priceMask.innerHTML = "";
+    const priceSpan = document.createElement("span");
+    priceSpan.className = "price-text";
+    priceSpan.textContent = count > 0 ? t("hero.customPieces", { count }) : t("hero.customReady");
+    priceMask.appendChild(priceSpan);
+
+    // Build descriptive active piece list for custom pill subtitle
+    const parts = [];
+    if (studio.characterMode === "full" && studio.processed.character && studio.transforms.character.visible) {
+      parts.push(t("studio.modeFullCharacter"));
+    } else if (studio.hasCustomFace()) {
+      parts.push(t("studio.modeFaceOverlay"));
+    } else {
+      parts.push(modelGender === "female" ? t("character.female") : t("character.male"));
+    }
+    if (studio.processed.top && studio.transforms.top.visible) parts.push(t("studio.tabTop"));
+    if (studio.processed.pants && studio.transforms.pants.visible) parts.push(t("studio.tabPants"));
+    if (studio.processed.shoes && studio.transforms.shoes.visible) parts.push(t("studio.tabShoes"));
+    customPillSub.textContent = parts.join(" · ");
+  }
+
+  function syncCharacterSwitcherUI() {
+    const count = studio.getActiveCustomLayerCount();
+    charCustomCount.textContent = String(count);
+    charCustomCount.hidden = count === 0;
+    navStudioDot.hidden = count === 0;
+
+    charSwitcherBtns.forEach((btn) => {
+      const m = btn.dataset.charMode;
+      const isActive =
+        (stageMode === "custom" && m === "custom") ||
+        (stageMode === "lookbook" && m === modelGender);
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+  }
+
+  function syncLookbookFaceOverlay() {
+    if (!lookbookFaceOverlay) return;
+    if (!studio.hasCustomFace() || !studio.processed.face) {
+      lookbookFaceOverlay.hidden = true;
+      return;
+    }
+    const tf = studio.transforms.face;
+    // Map full-body face transform offsets smoothly onto the 2048x1360 lookbook head position
+    const baseFaceX = 1014;
+    const baseFaceY = modelGender === "female" ? 286 : 278;
+    const dx = (tf.x - 50) * 14;
+    const dy = (tf.y - 14.7) * 16;
+    const scaleFactor = tf.scale / 13.8;
+    const w = 172 * scaleFactor;
+    const h = w * 1.22;
+
+    lookbookFaceOverlay.src = studio.processed.face.dataUrl;
+    lookbookFaceOverlay.style.left = `${baseFaceX + dx}px`;
+    lookbookFaceOverlay.style.top = `${baseFaceY + dy}px`;
+    lookbookFaceOverlay.style.width = `${w}px`;
+    lookbookFaceOverlay.style.height = `${h}px`;
+    lookbookFaceOverlay.style.opacity = String(Math.max(0, Math.min(1, (tf.opacity ?? 100) / 100)));
+    lookbookFaceOverlay.style.transform = `translate(-50%, -50%) rotate(${tf.rotation}deg)`;
+    lookbookFaceOverlay.hidden = false;
+  }
+
+  function syncHeroCustomVisuals() {
+    syncLookbookFaceOverlay();
+    studio.renderToCanvas(heroCustomCanvas, { showGuide: false });
+
+    // Also update compact custom pill thumbnail
+    if (customPillThumb) {
+      const tctx = customPillThumb.getContext("2d");
+      tctx.clearRect(0, 0, customPillThumb.width, customPillThumb.height);
+      tctx.drawImage(heroCustomCanvas, 0, 0, customPillThumb.width, customPillThumb.height);
+    }
+
+    if (stageMode === "custom") {
+      updateCustomStageText();
+    }
   }
 
   // =========================================================================
@@ -245,8 +748,10 @@
     const u = vw / 390;
     const navHeight = 52;
     const heroRect = hero.getBoundingClientRect();
-    const shopRect = shopNowBtn.getBoundingClientRect();
-    const cartRect = cartPill.getBoundingClientRect();
+    const activeActionBtn = stageMode === "custom" ? customEditBtn : shopNowBtn;
+    const shopRect = activeActionBtn.getBoundingClientRect();
+    const activePill = stageMode === "custom" ? customPill : cartPill;
+    const cartRect = activePill.getBoundingClientRect();
     const cartTop = cartRect.height > 0 ? cartRect.top - heroRect.top : vh - 102;
     const isShortLandscape = window.innerHeight <= 520;
 
@@ -285,7 +790,7 @@
       };
     }
 
-    const shopBottom = shopRect.height > 0 ? shopRect.bottom - heroRect.top : 224;
+    const shopBottom = shopRect.height > 0 ? shopRect.bottom - heroRect.top : 248;
     const stageTop = shopBottom + 8;
     const stageBottom = Math.min(vh - 82, cartTop - 8);
     const stageHeight = Math.max(180, stageBottom - stageTop);
@@ -301,7 +806,7 @@
     const pillThumbSize = 38;
     const shopCenterY = shopRect.height > 0
       ? (shopRect.top - heroRect.top) + shopRect.height * 0.5
-      : 204;
+      : 226;
 
     return {
       vw,
@@ -341,7 +846,7 @@
 
     updatePillThumb(displayed);
 
-    if (rebuildRailNow && !swapping) {
+    if (rebuildRailNow && !swapping && stageMode === "lookbook") {
       buildRail(active, false);
     }
   }
@@ -351,13 +856,13 @@
   // =========================================================================
 
   function createPackshotButton(productIndex, slotIndex, m) {
-    const product = PRODUCTS[productIndex];
+    const product = getProduct(productIndex);
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "packshot";
     btn.dataset.product = String(productIndex);
     btn.dataset.slot = String(slotIndex);
-    btn.setAttribute("aria-label", `Try on ${product.title}, ${product.price}`);
+    btn.setAttribute("aria-label", t("hero.tryOnProduct", { title: product.title, price: product.price }));
 
     applyPackshotCrop(btn, product.box, m.s);
     const left = m.slotLefts[slotIndex];
@@ -393,7 +898,8 @@
   function buildRail(baseIndex, animateEnter) {
     const m = metrics || computeMetrics();
     rail.innerHTML = "";
-    const slotProducts = [(baseIndex + 1) % PRODUCTS.length, (baseIndex + 2) % PRODUCTS.length];
+    const count = PRODUCT_BASE.length;
+    const slotProducts = [(baseIndex + 1) % count, (baseIndex + 2) % count];
 
     slotProducts.forEach((productIdx, slotIdx) => {
       const btn = createPackshotButton(productIdx, slotIdx, m);
@@ -431,12 +937,12 @@
 
   function updatePillThumb(index) {
     const m = metrics || computeMetrics();
-    const product = PRODUCTS[index];
+    const product = getProduct(index);
     applyFittedCrop(pillThumbImg, product.box, m.pillThumbSize, m.pillThumbSize, 0.92);
   }
 
   function updatePillContent(index) {
-    const product = PRODUCTS[index];
+    const product = getProduct(index);
     displayed = index;
     updatePillThumb(index);
     pillName.textContent = product.pillName;
@@ -502,25 +1008,27 @@
     flyerLayer.innerHTML = "";
     setSingleWearPlate(targetIndex);
 
+    const product = getProduct(targetIndex);
     titleMask.innerHTML = "";
     const titleSpan = document.createElement("span");
     titleSpan.className = "title-text";
-    titleSpan.textContent = PRODUCTS[targetIndex].title;
+    titleSpan.textContent = product.title;
     titleMask.appendChild(titleSpan);
 
     priceMask.innerHTML = "";
     const priceSpan = document.createElement("span");
     priceSpan.className = "price-text";
-    priceSpan.textContent = PRODUCTS[targetIndex].price;
+    priceSpan.textContent = product.price;
     priceMask.appendChild(priceSpan);
 
     buildRail(targetIndex, false);
     updateDots(targetIndex);
     updatePillContent(targetIndex);
-    announce(`${PRODUCTS[targetIndex].title}, ${PRODUCTS[targetIndex].price}`);
+    announce(`${product.title}, ${product.price}`);
   }
 
   function swapTo(T) {
+    if (stageMode !== "lookbook") return;
     if (T === active && !swapping) return;
 
     if (prefersReducedMotion) {
@@ -537,7 +1045,6 @@
     const m = computeMetrics();
     metrics = m;
 
-    // 0 ms: Layer order — wear plate A stays fully opaque at z-index 1; wear plate T at z-index 2 held at opacity 0 until 420ms
     wearPlates.forEach((plate, idx) => {
       if (idx !== A && idx !== T) {
         plate.getAnimations().forEach((a) => a.cancel());
@@ -559,7 +1066,6 @@
     plateT.style.zIndex = "2";
     plateT.style.opacity = "0";
 
-    // 420–1180 ms: Wear plate T fades 0 -> 1 on top of A; bare base plate never shows
     const plateAnim = plateT.animate([{ opacity: 0 }, { opacity: 1 }], {
       delay: 420,
       duration: 760,
@@ -575,17 +1081,17 @@
       plateA.style.opacity = "";
     };
 
-    // Title & price masks: old rolls 0 -> -105% (100–350ms), new rolls 105% -> 0 (350–800ms)
+    const targetProduct = getProduct(T);
     const oldTitle = titleMask.querySelector(".title-text");
     const oldPrice = priceMask.querySelector(".price-text");
 
     const newTitle = document.createElement("span");
     newTitle.className = "title-text";
-    newTitle.textContent = PRODUCTS[T].title;
+    newTitle.textContent = targetProduct.title;
 
     const newPrice = document.createElement("span");
     newPrice.className = "price-text";
-    newPrice.textContent = PRODUCTS[T].price;
+    newPrice.textContent = targetProduct.price;
 
     if (oldTitle) {
       oldTitle.style.position = "absolute";
@@ -594,24 +1100,14 @@
       oldTitle.style.width = "100%";
       const outTitleAnim = oldTitle.animate(
         [{ transform: "translateY(0)" }, { transform: "translateY(-105%)" }],
-        {
-          delay: 100,
-          duration: 250,
-          easing: "cubic-bezier(.55,0,.8,.3)",
-          fill: "both"
-        }
+        { delay: 100, duration: 250, easing: "cubic-bezier(.55,0,.8,.3)", fill: "both" }
       );
       outTitleAnim.onfinish = () => oldTitle.remove();
     }
     titleMask.appendChild(newTitle);
     const inTitleAnim = newTitle.animate(
       [{ transform: "translateY(105%)" }, { transform: "translateY(0)" }],
-      {
-        delay: 350,
-        duration: 450,
-        easing: "cubic-bezier(.22,.61,.36,1)",
-        fill: "both"
-      }
+      { delay: 350, duration: 450, easing: "cubic-bezier(.22,.61,.36,1)", fill: "both" }
     );
     inTitleAnim.onfinish = () => {
       newTitle.style.transform = "";
@@ -625,36 +1121,24 @@
       oldPrice.style.width = "100%";
       const outPriceAnim = oldPrice.animate(
         [{ transform: "translateY(0)" }, { transform: "translateY(-105%)" }],
-        {
-          delay: 100,
-          duration: 250,
-          easing: "cubic-bezier(.55,0,.8,.3)",
-          fill: "both"
-        }
+        { delay: 100, duration: 250, easing: "cubic-bezier(.55,0,.8,.3)", fill: "both" }
       );
       outPriceAnim.onfinish = () => oldPrice.remove();
     }
     priceMask.appendChild(newPrice);
     const inPriceAnim = newPrice.animate(
       [{ transform: "translateY(105%)" }, { transform: "translateY(0)" }],
-      {
-        delay: 350,
-        duration: 450,
-        easing: "cubic-bezier(.22,.61,.36,1)",
-        fill: "both"
-      }
+      { delay: 350, duration: 450, easing: "cubic-bezier(.22,.61,.36,1)", fill: "both" }
     );
     inPriceAnim.onfinish = () => {
       newPrice.style.transform = "";
       inPriceAnim.cancel();
     };
 
-    // Rail packshots & flyer glide
     const railItems = Array.from(rail.querySelectorAll(".packshot"));
     const sourceBtn = railItems.find((el) => Number(el.dataset.product) === T) || null;
     const wasInRail = Boolean(sourceBtn);
 
-    // 100–300 ms: Every rail packshot except the flyer fades to 0
     railItems.forEach((el) => {
       if (el !== sourceBtn) {
         el.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -666,8 +1150,6 @@
       }
     });
 
-    // Build flyer in its own layer (z-index 4) so rail rebuild at 600ms never interrupts flight
-    const targetProduct = PRODUCTS[T];
     const flyer = document.createElement("div");
     flyer.className = "packshot packshot--flyer";
     flyer.dataset.flyerProduct = String(T);
@@ -701,7 +1183,6 @@
 
     flyerLayer.appendChild(flyer);
 
-    // 60–1010 ms (950 ms): Glide transform onto torso centre (ox + 1012*ps, oy + 710*ps)
     const startCx = flyerLeft + flyerW / 2;
     const startCy = flyerTop + flyerH / 2;
     const targetCx = m.ox + 1012 * m.ps;
@@ -715,15 +1196,9 @@
         { transform: "translate3d(0px, 0px, 0) scale(1)" },
         { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${k})` }
       ],
-      {
-        delay: 60,
-        duration: 950,
-        easing: "cubic-bezier(.22,.9,.3,1)",
-        fill: "both"
-      }
+      { delay: 60, duration: 950, easing: "cubic-bezier(.22,.9,.3,1)", fill: "both" }
     );
 
-    // 60–1070 ms (1010 ms): Flyer opacity
     const flyerOpacityKeyframes = wasInRail
       ? [
           { opacity: 1, offset: 0 },
@@ -745,18 +1220,15 @@
       easing: "ease-in-out",
       fill: "both"
     });
-    flyerOpAnim.onfinish = () => {
-      flyer.remove();
-    };
+    flyerOpAnim.onfinish = () => flyer.remove();
 
-    // 600 ms: Rail rebuilds with T+1 and T+2, dash moves to T, cart pill crossfades
     window.setTimeout(() => {
+      if (stageMode !== "lookbook") return;
       buildRail(T, true);
       updateDots(T);
       animatePillSwap(T);
     }, 600);
 
-    // 1200 ms: Swap complete
     window.setTimeout(() => {
       if (oldTitle && oldTitle.isConnected) oldTitle.remove();
       if (oldPrice && oldPrice.isConnected) oldPrice.remove();
@@ -768,9 +1240,12 @@
       transitionTarget = null;
       swapping = false;
 
-      announce(`${PRODUCTS[T].title}, ${PRODUCTS[T].price}`);
+      const latestProduct = getProduct(T);
+      if (stageMode === "lookbook") {
+        announce(`${latestProduct.title}, ${latestProduct.price}`);
+      }
 
-      if (queuedTarget !== null) {
+      if (queuedTarget !== null && stageMode === "lookbook") {
         const next = queuedTarget;
         queuedTarget = null;
         if (next !== active) {
@@ -784,13 +1259,13 @@
   }
 
   function requestProduct(targetIndex) {
-    const normalized = ((targetIndex % PRODUCTS.length) + PRODUCTS.length) % PRODUCTS.length;
+    if (stageMode !== "lookbook") {
+      setStageMode("lookbook");
+    }
+    const count = PRODUCT_BASE.length;
+    const normalized = ((targetIndex % count) + count) % count;
     if (swapping) {
-      if (normalized === transitionTarget) {
-        queuedTarget = null;
-      } else {
-        queuedTarget = normalized;
-      }
+      queuedTarget = normalized === transitionTarget ? null : normalized;
       return;
     }
     if (normalized === active) return;
@@ -798,12 +1273,14 @@
   }
 
   function step(dir) {
+    if (stageMode !== "lookbook") return;
+    const count = PRODUCT_BASE.length;
     const base = queuedTarget !== null
       ? queuedTarget
       : transitionTarget !== null
         ? transitionTarget
         : active;
-    const next = ((base + dir) % PRODUCTS.length + PRODUCTS.length) % PRODUCTS.length;
+    const next = ((base + dir) % count + count) % count;
     requestProduct(next);
   }
 
@@ -820,6 +1297,7 @@
 
   function isAutoplayBlocked() {
     return (
+      stageMode !== "lookbook" ||
       !revealComplete ||
       prefersReducedMotion ||
       userPaused ||
@@ -843,7 +1321,7 @@
     autoplayTimer = window.setTimeout(() => {
       autoplayTimer = null;
       if (isAutoplayBlocked()) return;
-      swapTo((active + 1) % PRODUCTS.length);
+      swapTo((active + 1) % PRODUCT_BASE.length);
     }, delay);
   }
 
@@ -877,19 +1355,20 @@
     const pausedVisual = prefersReducedMotion || userPaused;
     pauseBtn.setAttribute("aria-pressed", String(pausedVisual));
     if (prefersReducedMotion) {
-      pauseBtn.setAttribute("aria-label", "Automatic rotation disabled due to reduced motion");
+      pauseBtn.setAttribute("aria-label", t("hero.pauseReduced"));
     } else {
       pauseBtn.setAttribute(
         "aria-label",
-        userPaused ? "Resume automatic rotation" : "Pause automatic rotation"
+        userPaused ? t("hero.resumeAuto") : t("hero.pauseAuto")
       );
     }
     iconPause.toggleAttribute("hidden", pausedVisual);
     iconPlay.toggleAttribute("hidden", !pausedVisual);
+    updateSettingsUI();
   }
 
   // =========================================================================
-  // Loading reveal tiles (Section 9)
+  // Loading reveal tiles
   // =========================================================================
 
   function shuffleArray(arr) {
@@ -935,9 +1414,7 @@
     function finishReveal() {
       if (finished) return;
       finished = true;
-      if (tilesEl.isConnected) {
-        tilesEl.remove();
-      }
+      if (tilesEl.isConnected) tilesEl.remove();
       revealComplete = true;
       scheduleAutoplay();
     }
@@ -945,11 +1422,9 @@
     function runRevealAnimation() {
       if (revealStarted) return;
       revealStarted = true;
-
       const startTime = performance.now();
       let hiddenIndex = 0;
 
-      // 1000 ms safety removal
       window.setTimeout(finishReveal, 1000);
 
       function tick(now) {
@@ -970,7 +1445,6 @@
       window.requestAnimationFrame(tick);
     }
 
-    // Wait for base plate and wear plate 0 to decode, or 1800 ms failsafe
     const failsafeTimer = window.setTimeout(runRevealAnimation, 1800);
 
     function waitDecode(img) {
@@ -1011,7 +1485,7 @@
           item &&
           Number.isInteger(item.productId) &&
           item.productId >= 0 &&
-          item.productId < PRODUCTS.length &&
+          item.productId < PRODUCT_BASE.length &&
           VALID_SIZES.includes(item.size) &&
           Number.isInteger(item.qty) &&
           item.qty > 0
@@ -1025,7 +1499,7 @@
     try {
       window.localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(bagItems));
     } catch (_err) {
-      // Storage unavailable (e.g. private mode quota) — keep in-memory session state
+      // ignore
     }
   }
 
@@ -1034,13 +1508,18 @@
   }
 
   function getBagSubtotal() {
-    return bagItems.reduce((sum, item) => sum + PRODUCTS[item.productId].priceNum * item.qty, 0);
+    return bagItems.reduce((sum, item) => sum + PRODUCT_BASE[item.productId].priceNum * item.qty, 0);
   }
 
   function updateBagBadge() {
     const count = getBagCount();
     bagBadge.textContent = String(count);
-    const label = count === 1 ? "Shopping bag, 1 item" : `Shopping bag, ${count} items`;
+    const label =
+      count === 0
+        ? t("nav.bagEmpty")
+        : count === 1
+          ? t("nav.bagOne")
+          : t("nav.bagMany", { count });
     bagBtn.setAttribute("aria-label", label);
   }
 
@@ -1054,16 +1533,14 @@
     saveBag();
     updateBagBadge();
     renderBagModal();
-    announce(`Added ${PRODUCTS[productId].pillName}, size ${size} to bag.`);
+    announce(t("announce.addedToBag", { name: getProduct(productId).pillName, size }));
   }
 
   function updateBagItemQty(idx, delta) {
     const item = bagItems[idx];
     if (!item) return;
     item.qty += delta;
-    if (item.qty <= 0) {
-      bagItems.splice(idx, 1);
-    }
+    if (item.qty <= 0) bagItems.splice(idx, 1);
     saveBag();
     updateBagBadge();
     renderBagModal();
@@ -1076,7 +1553,7 @@
     updateBagBadge();
     renderBagModal();
     if (removed) {
-      announce(`Removed ${PRODUCTS[removed.productId].pillName}, size ${removed.size} from bag.`);
+      announce(t("announce.removedFromBag", { name: getProduct(removed.productId).pillName, size: removed.size }));
     }
   }
 
@@ -1085,7 +1562,7 @@
     saveBag();
     updateBagBadge();
     renderBagModal();
-    announce("Shopping bag cleared.");
+    announce(t("announce.bagCleared"));
   }
 
   function renderBagModal() {
@@ -1097,14 +1574,17 @@
     if (bagItems.length === 0) {
       const empty = document.createElement("div");
       empty.className = "bag-empty";
-      empty.innerHTML =
-        "<p>Your demonstration bag is empty.</p><span>Select any jacket with Shop Now or Add to cart to choose a size and add it here.</span>";
+      const p = document.createElement("p");
+      p.textContent = t("bag.emptyTitle");
+      const span = document.createElement("span");
+      span.textContent = t("bag.emptySub");
+      empty.append(p, span);
       bagBody.appendChild(empty);
       return;
     }
 
     bagItems.forEach((item, idx) => {
-      const product = PRODUCTS[item.productId];
+      const product = getProduct(item.productId);
       const row = document.createElement("div");
       row.className = "bag-item";
 
@@ -1124,7 +1604,11 @@
 
       const metaEl = document.createElement("p");
       metaEl.className = "bag-item__meta";
-      metaEl.textContent = `${product.sub} · Size ${item.size} · ${product.price} each`;
+      metaEl.textContent = t("bag.sizeMeta", {
+        color: product.sub,
+        size: item.size,
+        price: product.price
+      });
 
       const controls = document.createElement("div");
       controls.className = "bag-item__controls";
@@ -1136,7 +1620,7 @@
       decBtn.type = "button";
       decBtn.className = "bag-qty-btn";
       decBtn.textContent = "−";
-      decBtn.setAttribute("aria-label", `Decrease quantity of ${product.pillName} size ${item.size}`);
+      decBtn.setAttribute("aria-label", t("bag.decQty", { name: product.pillName, size: item.size }));
       decBtn.addEventListener("click", () => updateBagItemQty(idx, -1));
 
       const qtyVal = document.createElement("span");
@@ -1147,7 +1631,7 @@
       incBtn.type = "button";
       incBtn.className = "bag-qty-btn";
       incBtn.textContent = "+";
-      incBtn.setAttribute("aria-label", `Increase quantity of ${product.pillName} size ${item.size}`);
+      incBtn.setAttribute("aria-label", t("bag.incQty", { name: product.pillName, size: item.size }));
       incBtn.addEventListener("click", () => updateBagItemQty(idx, 1));
 
       qtyGroup.append(decBtn, qtyVal, incBtn);
@@ -1155,8 +1639,8 @@
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
       removeBtn.className = "bag-remove-btn";
-      removeBtn.textContent = "Remove";
-      removeBtn.setAttribute("aria-label", `Remove ${product.pillName} size ${item.size}`);
+      removeBtn.textContent = t("bag.remove");
+      removeBtn.setAttribute("aria-label", t("bag.removeItem", { name: product.pillName, size: item.size }));
       removeBtn.addEventListener("click", () => removeBagItem(idx));
 
       controls.append(qtyGroup, removeBtn);
@@ -1172,18 +1656,19 @@
   }
 
   // =========================================================================
-  // Collections & Product Details rendering
+  // Collections, Product Details & Settings Modals
   // =========================================================================
 
   function renderCollectionsModal() {
     collectionsGrid.innerHTML = "";
     const currentIdx = transitionTarget !== null ? transitionTarget : active;
 
-    PRODUCTS.forEach((product) => {
+    PRODUCT_BASE.forEach((base) => {
+      const product = getProduct(base.id);
       const card = document.createElement("button");
       card.type = "button";
       card.className = "collection-card";
-      if (product.id === currentIdx) {
+      if (product.id === currentIdx && stageMode === "lookbook") {
         card.classList.add("is-active");
       }
       card.dataset.product = String(product.id);
@@ -1198,10 +1683,10 @@
       const info = document.createElement("div");
       info.className = "collection-card__info";
 
-      if (product.id === currentIdx) {
+      if (product.id === currentIdx && stageMode === "lookbook") {
         const badge = document.createElement("span");
         badge.className = "collection-card__badge";
-        badge.textContent = "Wearing now";
+        badge.textContent = t("collections.wearingNow");
         info.appendChild(badge);
       }
 
@@ -1232,7 +1717,7 @@
 
   function setSelectedSize(size) {
     detailsSelectedSize = VALID_SIZES.includes(size) ? size : "M";
-    detailsSizeSelected.textContent = `Size: ${detailsSelectedSize}`;
+    detailsSizeSelected.textContent = t("details.sizePrefix", { size: detailsSelectedSize });
     sizeButtons.forEach((btn) => {
       const selected = btn.dataset.size === detailsSelectedSize;
       btn.classList.toggle("is-selected", selected);
@@ -1240,15 +1725,217 @@
     });
   }
 
-  function populateDetailsModal(productId) {
-    const product = PRODUCTS[productId];
+  function populateDetailsModal(productId, keepSize = "M") {
+    const product = getProduct(productId);
     detailsProductId = product.id;
     detailsModalTitle.textContent = product.pillName;
     detailsPrice.textContent = product.price;
     detailsColor.textContent = product.sub;
     detailsDesc.textContent = product.desc;
     applyFittedCrop(detailsPackshot, product.box, 196, 212, 0.9);
-    setSelectedSize("M");
+    setSelectedSize(keepSize);
+  }
+
+  function updateSettingsUI() {
+    if (!settingsModelGroup) return;
+    settingsModelGroup.querySelectorAll("[data-model-gender]").forEach((btn) => {
+      const isActive = btn.dataset.modelGender === modelGender;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    const motionBtns = settingsMotionGroup.querySelectorAll("[data-motion]");
+    motionBtns.forEach((btn) => {
+      const wantOn = btn.dataset.motion === "on";
+      const isOn = !prefersReducedMotion && !userPaused;
+      const isActive = wantOn ? isOn : !isOn;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+      btn.disabled = prefersReducedMotion;
+    });
+    settingsMotionDesc.textContent = prefersReducedMotion
+      ? t("settings.motionReducedHint")
+      : t("settings.motionDesc");
+  }
+
+  // =========================================================================
+  // Try-On Studio UI Controller
+  // =========================================================================
+
+  function getEditableSlotForTab(tab = activeStudioTab) {
+    if (tab === "character") {
+      if (studio.characterMode === "face") return "face";
+      if (studio.characterMode === "full") return "character";
+      return null;
+    }
+    return tab;
+  }
+
+  function renderStudioPreview() {
+    const editSlot = getEditableSlotForTab();
+    const hasActiveLayer = Boolean(editSlot && studio.processed[editSlot] && studio.transforms[editSlot].visible);
+    studio.renderToCanvas(studioCanvas, {
+      highlightSlot: editSlot,
+      showGuide: hasActiveLayer
+    });
+    studioCanvasHint.hidden = !hasActiveLayer;
+  }
+
+  function syncStudioUI() {
+    // Base gender buttons in Studio
+    studioGenderGroup.querySelectorAll("[data-studio-gender]").forEach((btn) => {
+      const isActive = btn.dataset.studioGender === studio.baseGender;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    // Character mode buttons
+    charModeGroup.querySelectorAll("[data-char-upload-mode]").forEach((btn) => {
+      const isActive = btn.dataset.charUploadMode === studio.characterMode;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    // Highlight active dropzone block on Character tab
+    uploadBlockFace.classList.toggle("is-inactive", studio.characterMode === "full");
+    uploadBlockCharacter.classList.toggle("is-inactive", studio.characterMode === "face");
+
+    // Update tab indicator dots
+    const tabHasUpload = {
+      character: Boolean(studio.rawAssets.face || studio.rawAssets.character),
+      top: Boolean(studio.rawAssets.top),
+      pants: Boolean(studio.rawAssets.pants),
+      shoes: Boolean(studio.rawAssets.shoes)
+    };
+    Object.entries(tabHasUpload).forEach(([tab, has]) => {
+      const dot = studioTabsWrap.querySelector(`[data-dot-for="${tab}"]`);
+      if (dot) dot.hidden = !has;
+    });
+
+    // Update upload dropzone previews & status badges
+    ["face", "character", "top", "pants", "shoes"].forEach((slot) => {
+      const dom = slotDom[slot];
+      const raw = studio.rawAssets[slot];
+      const proc = studio.processed[slot];
+      const hasFile = Boolean(raw && raw.dataUrl);
+      dom.empty.hidden = hasFile;
+      dom.preview.hidden = !hasFile;
+      dom.status.textContent = hasFile ? t("studio.statusLoaded") : t("studio.statusNoFile");
+      dom.status.classList.toggle("is-loaded", hasFile);
+      if (hasFile) {
+        dom.thumb.src = (proc && proc.dataUrl) || raw.dataUrl;
+        dom.name.textContent = raw.name || `${slot}.png`;
+      } else {
+        dom.thumb.removeAttribute("src");
+        dom.name.textContent = "";
+      }
+    });
+
+    // Sync fine-tune controls for currently active slot
+    const editSlot = getEditableSlotForTab();
+    const hasLayer = Boolean(editSlot && studio.processed[editSlot]);
+    studioAdjustments.hidden = !hasLayer;
+
+    if (hasLayer) {
+      const tf = studio.transforms[editSlot];
+      ctrlVisible.checked = Boolean(tf.visible);
+
+      // Scale range tailored to slot type
+      if (editSlot === "face") {
+        ctrlScale.min = "6";
+        ctrlScale.max = "35";
+        ctrlScale.step = "0.2";
+      } else if (editSlot === "character") {
+        ctrlScale.min = "40";
+        ctrlScale.max = "180";
+        ctrlScale.step = "1";
+      } else {
+        ctrlScale.min = "10";
+        ctrlScale.max = "110";
+        ctrlScale.step = "0.5";
+      }
+
+      ctrlScale.value = String(tf.scale);
+      valScale.textContent = `${Math.round(tf.scale * 10) / 10}%`;
+
+      ctrlX.value = String(tf.x);
+      valX.textContent = `${Math.round(tf.x * 10) / 10}%`;
+
+      ctrlY.value = String(tf.y);
+      valY.textContent = `${Math.round(tf.y * 10) / 10}%`;
+
+      ctrlRotation.value = String(tf.rotation);
+      valRotation.textContent = `${Math.round(tf.rotation)}°`;
+
+      ctrlOpacity.value = String(tf.opacity ?? 100);
+      valOpacity.textContent = `${Math.round(tf.opacity ?? 100)}%`;
+
+      // Garment background removal controls (top, pants, shoes)
+      const isGarment = editSlot === "top" || editSlot === "pants" || editSlot === "shoes";
+      ctrlBgBlock.hidden = !isGarment;
+      if (isGarment) {
+        ctrlAutoBg.checked = Boolean(tf.autoBg);
+        ctrlBgTolRow.hidden = !tf.autoBg;
+        ctrlBgTol.value = String(tf.bgTolerance ?? 34);
+        valBgTol.textContent = String(tf.bgTolerance ?? 34);
+      }
+
+      // Shoe pair controls
+      const isShoes = editSlot === "shoes";
+      ctrlShoeBlock.hidden = !isShoes;
+      if (isShoes) {
+        const pairMode = tf.pairMode === "mirror" ? "mirror" : "pair";
+        shoePairGroup.querySelectorAll("[data-shoe-pair]").forEach((btn) => {
+          const act = btn.dataset.shoePair === pairMode;
+          btn.classList.toggle("is-active", act);
+          btn.setAttribute("aria-pressed", String(act));
+        });
+        ctrlShoeSpacingRow.hidden = pairMode !== "mirror";
+        ctrlShoeSpacing.value = String(tf.spacing ?? 13.5);
+        valShoeSpacing.textContent = `${tf.spacing ?? 13.5}%`;
+      }
+
+      // Face-only feather & brightness controls
+      const isFace = editSlot === "face";
+      ctrlFeatherRow.hidden = !isFace;
+      ctrlBrightnessRow.hidden = !isFace;
+      if (isFace) {
+        ctrlFeather.value = String(tf.feather ?? 32);
+        valFeather.textContent = `${tf.feather ?? 32}%`;
+        ctrlBrightness.value = String(tf.brightness ?? 100);
+        valBrightness.textContent = `${tf.brightness ?? 100}%`;
+      }
+    }
+
+    renderStudioPreview();
+  }
+
+  function setStudioTab(tab) {
+    if (!studioPanels[tab]) return;
+    activeStudioTab = tab;
+    studioTabBtns.forEach((btn) => {
+      const act = btn.dataset.studioTab === tab;
+      btn.classList.toggle("is-active", act);
+      btn.setAttribute("aria-selected", String(act));
+    });
+    Object.entries(studioPanels).forEach(([key, panel]) => {
+      panel.hidden = key !== tab;
+    });
+    syncStudioUI();
+  }
+
+  async function handleSlotFileUpload(slot, file) {
+    if (!file) return;
+    try {
+      await studio.uploadAsset(slot, file);
+      if (slot === "face" || slot === "character") {
+        setStudioTab("character");
+      } else {
+        setStudioTab(slot);
+      }
+    } catch (_err) {
+      announce(t("studio.invalidFile"));
+    }
   }
 
   // =========================================================================
@@ -1260,7 +1947,7 @@
       "a[href]",
       "button:not([disabled])",
       "textarea:not([disabled])",
-      "input:not([disabled])",
+      "input:not([disabled]):not(.studio-file-input)",
       "select:not([disabled])",
       '[tabindex]:not([tabindex="-1"])'
     ].join(",");
@@ -1293,6 +1980,12 @@
       populateDetailsModal(displayed);
     } else if (name === "bag") {
       renderBagModal();
+    } else if (name === "settings") {
+      updateSettingsUI();
+    } else if (name === "studio") {
+      syncStudioUI();
+    } else if (name === "about") {
+      renderAboutBody();
     }
 
     activeDemoModal = name;
@@ -1328,24 +2021,327 @@
 
   // Navigation & CTA triggers
   collectionsBtn.addEventListener("click", () => openDemoModal("collections", collectionsBtn));
-  accountBtn.addEventListener("click", () => openDemoModal("about", accountBtn));
+  studioNavBtn.addEventListener("click", () => openDemoModal("studio", studioNavBtn));
+  settingsBtn.addEventListener("click", () => openDemoModal("settings", settingsBtn));
   bagBtn.addEventListener("click", () => openDemoModal("bag", bagBtn));
   shopNowBtn.addEventListener("click", () => openDemoModal("details", shopNowBtn));
   pillAddBtn.addEventListener("click", () => openDemoModal("details", pillAddBtn));
+  customEditBtn.addEventListener("click", () => openDemoModal("studio", customEditBtn));
+  customPillEditBtn.addEventListener("click", () => openDemoModal("studio", customPillEditBtn));
+  customDownloadBtn.addEventListener("click", () => {
+    studio.exportPng();
+    announce(t("announce.exportedPng"));
+  });
 
   wordmark.addEventListener("click", (event) => {
     event.preventDefault();
+    if (stageMode !== "lookbook") {
+      setStageMode("lookbook", true);
+    }
     if (active !== 0 || transitionTarget !== null) {
       noteUserInput();
       requestProduct(0);
     }
   });
 
+  // Language toggles (navbar + settings modal)
+  document.querySelectorAll("[data-lang]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetLang = btn.dataset.lang;
+      if (targetLang && targetLang !== currentLang) {
+        applyLanguage(targetLang, true);
+      }
+    });
+  });
+
+  // Stage Character Switcher (Male / Female / Custom)
+  charSwitcherBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.charMode;
+      if (mode === "male" || mode === "female") {
+        noteUserInput();
+        setModelGender(mode, true);
+        if (stageMode !== "lookbook") {
+          setStageMode("lookbook", false);
+        }
+      } else if (mode === "custom") {
+        if (studio.hasCustomOutfitLayers() || studio.hasCustomFace()) {
+          if (stageMode === "custom") {
+            openDemoModal("studio", btn);
+          } else {
+            setStageMode("custom", true);
+          }
+        } else {
+          openDemoModal("studio", btn);
+        }
+      }
+    });
+  });
+
+  // Settings Modal controls
+  settingsModelGroup.querySelectorAll("[data-model-gender]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setModelGender(btn.dataset.modelGender, true);
+    });
+  });
+
+  settingsMotionGroup.querySelectorAll("[data-motion]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (prefersReducedMotion) return;
+      const wantOn = btn.dataset.motion === "on";
+      userPaused = !wantOn;
+      updatePauseButtonUI();
+      if (userPaused) {
+        clearAutoplayTimer();
+        announce(t("announce.rotationPaused"));
+      } else {
+        userHoldUntil = 0;
+        scheduleAutoplay();
+        announce(t("announce.rotationResumed"));
+      }
+    });
+  });
+
+  settingsOpenStudioBtn.addEventListener("click", () => openDemoModal("studio", studioNavBtn));
+  settingsOpenAboutBtn.addEventListener("click", () => openDemoModal("about", settingsBtn));
+  settingsResetStudioBtn.addEventListener("click", async () => {
+    await studio.clearAll();
+    if (stageMode === "custom") {
+      setStageMode("lookbook", false);
+    }
+    announce(t("settings.resetDone"));
+  });
+
+  // Studio Modal controls
+  studioGenderGroup.querySelectorAll("[data-studio-gender]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setModelGender(btn.dataset.studioGender, false);
+    });
+  });
+
+  studioTabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => setStudioTab(btn.dataset.studioTab));
+  });
+
+  charModeGroup.querySelectorAll("[data-char-upload-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      studio.setCharacterMode(btn.dataset.charUploadMode);
+    });
+  });
+
+  // Upload dropzones (click, keyboard, drag-and-drop)
+  document.querySelectorAll(".studio-dropzone").forEach((zone) => {
+    const slot = zone.dataset.uploadSlot;
+    const input = slotDom[slot] && slotDom[slot].input;
+    if (!input) return;
+
+    zone.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("button")) return;
+      input.click();
+    });
+
+    zone.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        if (event.target instanceof Element && event.target.closest("button")) return;
+        event.preventDefault();
+        input.click();
+      }
+    });
+
+    zone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      zone.classList.add("is-dragover");
+    });
+
+    zone.addEventListener("dragleave", () => {
+      zone.classList.remove("is-dragover");
+    });
+
+    zone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      zone.classList.remove("is-dragover");
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) handleSlotFileUpload(slot, file);
+    });
+
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      if (file) handleSlotFileUpload(slot, file);
+      input.value = "";
+    });
+  });
+
+  document.querySelectorAll("[data-trigger-upload]").forEach((btn) => {
+    btn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const slot = btn.dataset.triggerUpload;
+      if (slotDom[slot] && slotDom[slot].input) {
+        slotDom[slot].input.click();
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-remove-slot]").forEach((btn) => {
+    btn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      studio.removeAsset(btn.dataset.removeSlot);
+    });
+  });
+
+  // Studio adjustment sliders & checkboxes
+  ctrlVisible.addEventListener("change", () => {
+    const slot = getEditableSlotForTab();
+    if (slot) studio.updateTransform(slot, { visible: ctrlVisible.checked });
+  });
+
+  ctrlResetLayer.addEventListener("click", () => {
+    const slot = getEditableSlotForTab();
+    if (slot) studio.resetLayerTransform(slot);
+  });
+
+  ctrlAutoBg.addEventListener("change", () => {
+    const slot = getEditableSlotForTab();
+    if (slot) studio.updateTransform(slot, { autoBg: ctrlAutoBg.checked }, true);
+  });
+
+  ctrlBgTol.addEventListener("input", () => {
+    valBgTol.textContent = ctrlBgTol.value;
+    const slot = getEditableSlotForTab();
+    if (!slot) return;
+    if (bgTolDebounce !== null) window.clearTimeout(bgTolDebounce);
+    bgTolDebounce = window.setTimeout(() => {
+      bgTolDebounce = null;
+      studio.updateTransform(slot, { bgTolerance: Number(ctrlBgTol.value) }, true);
+    }, 90);
+  });
+
+  shoePairGroup.querySelectorAll("[data-shoe-pair]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      studio.updateTransform("shoes", { pairMode: btn.dataset.shoePair });
+    });
+  });
+
+  ctrlShoeSpacing.addEventListener("input", () => {
+    valShoeSpacing.textContent = `${ctrlShoeSpacing.value}%`;
+    studio.updateTransform("shoes", { spacing: Number(ctrlShoeSpacing.value) });
+  });
+
+  ctrlScale.addEventListener("input", () => {
+    const slot = getEditableSlotForTab();
+    if (!slot) return;
+    valScale.textContent = `${ctrlScale.value}%`;
+    studio.updateTransform(slot, { scale: Number(ctrlScale.value) });
+  });
+
+  ctrlX.addEventListener("input", () => {
+    const slot = getEditableSlotForTab();
+    if (!slot) return;
+    valX.textContent = `${ctrlX.value}%`;
+    studio.updateTransform(slot, { x: Number(ctrlX.value) });
+  });
+
+  ctrlY.addEventListener("input", () => {
+    const slot = getEditableSlotForTab();
+    if (!slot) return;
+    valY.textContent = `${ctrlY.value}%`;
+    studio.updateTransform(slot, { y: Number(ctrlY.value) });
+  });
+
+  ctrlRotation.addEventListener("input", () => {
+    const slot = getEditableSlotForTab();
+    if (!slot) return;
+    valRotation.textContent = `${ctrlRotation.value}°`;
+    studio.updateTransform(slot, { rotation: Number(ctrlRotation.value) });
+  });
+
+  ctrlOpacity.addEventListener("input", () => {
+    const slot = getEditableSlotForTab();
+    if (!slot) return;
+    valOpacity.textContent = `${ctrlOpacity.value}%`;
+    studio.updateTransform(slot, { opacity: Number(ctrlOpacity.value) });
+  });
+
+  ctrlFeather.addEventListener("input", () => {
+    valFeather.textContent = `${ctrlFeather.value}%`;
+    studio.updateTransform("face", { feather: Number(ctrlFeather.value) });
+  });
+
+  ctrlBrightness.addEventListener("input", () => {
+    valBrightness.textContent = `${ctrlBrightness.value}%`;
+    studio.updateTransform("face", { brightness: Number(ctrlBrightness.value) });
+  });
+
+  // Direct drag-on-canvas to reposition active layer
+  studioCanvas.addEventListener("pointerdown", (event) => {
+    const slot = getEditableSlotForTab();
+    if (!slot || !studio.processed[slot] || !studio.transforms[slot].visible) return;
+    studioCanvasDragging = true;
+    studioCanvas.classList.add("is-dragging");
+    studioCanvas.setPointerCapture(event.pointerId);
+    studioDragStartClientX = event.clientX;
+    studioDragStartClientY = event.clientY;
+    studioDragStartPosX = studio.transforms[slot].x;
+    studioDragStartPosY = studio.transforms[slot].y;
+  });
+
+  studioCanvas.addEventListener("pointermove", (event) => {
+    if (!studioCanvasDragging) return;
+    const slot = getEditableSlotForTab();
+    if (!slot || !studio.transforms[slot]) return;
+    const rect = studioCanvas.getBoundingClientRect();
+    // Compute rendered canvas size inside object-fit: contain box
+    const aspect = 1024 / 1536;
+    let drawW = rect.width;
+    let drawH = rect.height;
+    if (rect.width / Math.max(1, rect.height) > aspect) {
+      drawW = rect.height * aspect;
+    } else {
+      drawH = rect.width / aspect;
+    }
+    const dxPct = ((event.clientX - studioDragStartClientX) / Math.max(1, drawW)) * 100;
+    const dyPct = ((event.clientY - studioDragStartClientY) / Math.max(1, drawH)) * 100;
+    const nx = Math.max(5, Math.min(95, Math.round((studioDragStartPosX + dxPct) * 2) / 2));
+    const ny = Math.max(5, Math.min(96, Math.round((studioDragStartPosY + dyPct) * 2) / 2));
+    studio.updateTransform(slot, { x: nx, y: ny });
+  });
+
+  const endStudioDrag = () => {
+    if (!studioCanvasDragging) return;
+    studioCanvasDragging = false;
+    studioCanvas.classList.remove("is-dragging");
+  };
+  studioCanvas.addEventListener("pointerup", endStudioDrag);
+  studioCanvas.addEventListener("pointercancel", endStudioDrag);
+
+  studioClearAllBtn.addEventListener("click", async () => {
+    await studio.clearAll();
+    if (stageMode === "custom") {
+      setStageMode("lookbook", false);
+    }
+    announce(t("settings.resetDone"));
+  });
+
+  studioDownloadBtn.addEventListener("click", () => {
+    studio.exportPng();
+    announce(t("announce.exportedPng"));
+  });
+
+  studioApplyBtn.addEventListener("click", () => {
+    closeDemoModal(false);
+    // If custom outfit pieces (or full character) exist, switch main stage to Full-Body Custom Outfit!
+    // If ONLY a face photo is uploaded onto the Studio Model, stay in Lookbook so they see their face on the animated jackets (or full custom if desired)!
+    if (studio.hasCustomOutfitLayers()) {
+      setStageMode("custom", false);
+    } else {
+      setStageMode("lookbook", false);
+      syncLookbookFaceOverlay();
+    }
+    announce(t("studio.stageApplied"));
+  });
+
   // Size selection inside details modal
   sizeButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setSelectedSize(btn.dataset.size);
-    });
+    btn.addEventListener("click", () => setSelectedSize(btn.dataset.size));
   });
 
   detailsAddToCartBtn.addEventListener("click", () => {
@@ -1363,9 +2359,7 @@
 
   Object.values(modalRegistry).forEach(({ backdrop }) => {
     backdrop.addEventListener("click", (event) => {
-      if (event.target === backdrop) {
-        closeDemoModal(true);
-      }
+      if (event.target === backdrop) closeDemoModal(true);
     });
   });
 
@@ -1382,18 +2376,18 @@
 
   pauseBtn.addEventListener("click", () => {
     if (prefersReducedMotion) {
-      announce("Automatic rotation stays off while reduced motion is enabled.");
+      announce(t("announce.rotationReduced"));
       return;
     }
     userPaused = !userPaused;
     updatePauseButtonUI();
     if (userPaused) {
       clearAutoplayTimer();
-      announce("Automatic jacket rotation paused.");
+      announce(t("announce.rotationPaused"));
     } else {
       userHoldUntil = 0;
       scheduleAutoplay();
-      announce("Automatic jacket rotation resumed.");
+      announce(t("announce.rotationResumed"));
     }
   });
 
@@ -1406,17 +2400,13 @@
     });
   });
 
-  // Hover & focus pause over shopping controls (packshots, cart pill, Shop Now)
+  // Hover & focus pause over shopping controls
   [cartPill, shopNowBtn].forEach((el) => {
     el.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse") {
-        setHoverShopping(true);
-      }
+      if (event.pointerType === "mouse") setHoverShopping(true);
     });
     el.addEventListener("pointerleave", (event) => {
-      if (event.pointerType === "mouse") {
-        setHoverShopping(false);
-      }
+      if (event.pointerType === "mouse") setHoverShopping(false);
     });
   });
 
@@ -1433,11 +2423,8 @@
     const insideShopping = isShoppingControl(event.target);
     if (insideShopping !== focusShopping) {
       focusShopping = insideShopping;
-      if (focusShopping) {
-        clearAutoplayTimer();
-      } else {
-        scheduleAutoplay();
-      }
+      if (focusShopping) clearAutoplayTimer();
+      else scheduleAutoplay();
     }
   });
 
@@ -1445,19 +2432,16 @@
     const nextInside = isShoppingControl(event.relatedTarget);
     if (nextInside !== focusShopping) {
       focusShopping = nextInside;
-      if (focusShopping) {
-        clearAutoplayTimer();
-      } else {
-        scheduleAutoplay();
-      }
+      if (focusShopping) clearAutoplayTimer();
+      else scheduleAutoplay();
     }
   });
 
-  // Wheel navigation (Section 8)
+  // Wheel navigation
   window.addEventListener(
     "wheel",
     (event) => {
-      if (openModals.size > 0) return;
+      if (openModals.size > 0 || stageMode !== "lookbook") return;
       event.preventDefault();
 
       const m = metrics || computeMetrics();
@@ -1487,11 +2471,11 @@
 
   // Pointer drag / touch swipe on hero
   hero.addEventListener("pointerdown", (event) => {
-    if (openModals.size > 0) return;
+    if (openModals.size > 0 || stageMode !== "lookbook") return;
     if (event.button !== 0 && event.pointerType === "mouse") return;
     if (
       event.target instanceof Element &&
-      event.target.closest("#heroNav, #cartPill, #stageControls, #dots, #shopNowBtn")
+      event.target.closest("#heroNav, #charSwitcher, #cartPill, #customPill, #stageControls, #dots, #shopNowBtn, #customEditBtn, #customDownloadBtn")
     ) {
       return;
     }
@@ -1508,9 +2492,7 @@
     if (dragPointerId === null || event.pointerId !== dragPointerId) return;
     const dx = event.clientX - dragStartX;
     const dy = event.clientY - dragStartY;
-    if (Math.hypot(dx, dy) > 12) {
-      dragMoved = true;
-    }
+    if (Math.hypot(dx, dy) > 12) dragMoved = true;
   });
 
   function endHeroPointer(event, cancelled) {
@@ -1579,7 +2561,7 @@
       return;
     }
 
-    if (openModals.size > 0) return;
+    if (openModals.size > 0 || stageMode !== "lookbook") return;
 
     const tag = document.activeElement ? document.activeElement.tagName : "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -1598,22 +2580,16 @@
   // Visibility pause
   document.addEventListener("visibilitychange", () => {
     tabHidden = document.hidden;
-    if (tabHidden) {
-      clearAutoplayTimer();
-    } else {
-      scheduleAutoplay();
-    }
+    if (tabHidden) clearAutoplayTimer();
+    else scheduleAutoplay();
   });
 
   // Reduced motion live updates
   const onReducedMotionChange = (event) => {
     prefersReducedMotion = event.matches;
     updatePauseButtonUI();
-    if (prefersReducedMotion) {
-      clearAutoplayTimer();
-    } else {
-      scheduleAutoplay();
-    }
+    if (prefersReducedMotion) clearAutoplayTimer();
+    else scheduleAutoplay();
   };
   if (typeof reducedMotionMQ.addEventListener === "function") {
     reducedMotionMQ.addEventListener("change", onReducedMotionChange);
@@ -1631,7 +2607,6 @@
     });
   });
 
-  // Re-measure once fonts finish loading so mobile shopNowBtn alignment is exact
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       applyLayout(!swapping);
@@ -1642,9 +2617,12 @@
   // Initialization
   // =========================================================================
 
+  setModelGender(modelGender, false);
   setSingleWearPlate(0);
-  updateBagBadge();
+  applyLanguage(currentLang, false);
+  syncCharacterSwitcherUI();
   updatePauseButtonUI();
   applyLayout(true);
   startLoadingReveal();
+  studio.init();
 })();

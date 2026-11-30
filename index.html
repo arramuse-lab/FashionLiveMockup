@@ -4,46 +4,70 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fashion Live Mockup</title>
-  <meta name="description" content="Fashion Live Mockup — interactive virtual try-on menswear outerwear showcase with Web Animations API garment flight and crossfade.">
+  <meta name="description" content="Fashion Live Mockup — interactive virtual try-on lookbook with male & female models, custom character/face upload, and top, pants & shoes styling.">
   <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/base.webp" as="image" type="image/webp">
   <link rel="preload" href="assets/wear-0.webp" as="image" type="image/webp">
   <link rel="preload" href="assets/sheet.webp" as="image" type="image/webp">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <!-- Full-viewport hero -->
   <main class="hero" id="hero" aria-label="Fashion Live Mockup virtual try-on outerwear hero">
     <!-- Hero Navigation pinned to the top -->
     <nav class="hero-nav" id="heroNav" aria-label="Store navigation">
-      <button
-        type="button"
-        class="nav-collections"
-        id="collectionsBtn"
-        aria-haspopup="dialog"
-        aria-controls="collectionsModal"
-      >
-        <span>Collections</span>
-        <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M2 3.5 l3 3 3-3"/>
-        </svg>
-      </button>
+      <div class="nav-left">
+        <button
+          type="button"
+          class="nav-collections"
+          id="collectionsBtn"
+          aria-haspopup="dialog"
+          aria-controls="collectionsModal"
+        >
+          <span data-i18n="nav.collections">Collections</span>
+          <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3.5 l3 3 3-3"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="nav-studio-btn"
+          id="studioNavBtn"
+          aria-haspopup="dialog"
+          aria-controls="studioModal"
+          aria-label="Try-On Studio"
+        >
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3.5a2 2 0 1 1 2 2c0 1-1.2 1.4-2 2.2"/>
+            <path d="M10 7.7 L3.2 12.6 a1.2 1.2 0 0 0 .7 2.2 h12.2 a1.2 1.2 0 0 0 .7-2.2 Z"/>
+          </svg>
+          <span class="nav-studio-label" data-i18n="nav.studio">Try-On Studio</span>
+          <span class="nav-studio-dot" id="navStudioDot" hidden aria-hidden="true"></span>
+        </button>
+      </div>
 
       <a href="#hero" class="nav-wordmark" id="wordmark" aria-label="Fashion Live Mockup">Fashion Live Mockup</a>
 
       <div class="nav-actions">
+        <!-- Quick EN / ID Language Toggle -->
+        <div class="lang-toggle" id="navLangToggle" role="group" aria-label="Switch language between English and Indonesian">
+          <button type="button" class="lang-toggle__btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-toggle__btn" data-lang="id" aria-pressed="false">ID</button>
+        </div>
+
         <button
           type="button"
           class="nav-icon-btn"
-          id="accountBtn"
-          aria-label="About this demo"
+          id="settingsBtn"
+          aria-label="Settings"
           aria-haspopup="dialog"
-          aria-controls="aboutModal"
+          aria-controls="settingsModal"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="8" r="4"/>
-            <path d="M4.5 20.5 c1.2-3.8 4-5.5 7.5-5.5 s6.3 1.7 7.5 5.5 z"/>
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
         </button>
 
@@ -64,7 +88,24 @@
       </div>
     </nav>
 
-    <!-- Studio model plates layer -->
+    <!-- Floating Character Switcher (Male / Female / Custom Outfit) -->
+    <div class="char-switcher" id="charSwitcher" role="group" aria-label="Model character">
+      <button type="button" class="char-switcher__btn is-active" data-char-mode="male" aria-pressed="true">
+        <span data-i18n="character.male">Male</span>
+      </button>
+      <button type="button" class="char-switcher__btn" data-char-mode="female" aria-pressed="false">
+        <span data-i18n="character.female">Female</span>
+      </button>
+      <button type="button" class="char-switcher__btn char-switcher__btn--custom" data-char-mode="custom" aria-pressed="false">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3.2v9.6M3.2 8h9.6"/>
+        </svg>
+        <span data-i18n="character.custom">Custom</span>
+        <span class="char-switcher__badge" id="charCustomCount" hidden>0</span>
+      </button>
+    </div>
+
+    <!-- Studio model plates layer (Outerwear Lookbook: Male or Female) -->
     <div class="plates" id="platesStage" aria-hidden="true">
       <div class="plate-wrap" id="plateWrap">
         <img class="plate base" id="basePlate" src="assets/base.webp" alt="" width="2048" height="1360" decoding="async" fetchpriority="high" draggable="false">
@@ -72,7 +113,13 @@
         <img class="plate wear" id="wearPlate1" data-index="1" src="assets/wear-1.webp" alt="Model wearing Ridge Fleece in Sage" width="2048" height="1360" decoding="async" draggable="false">
         <img class="plate wear" id="wearPlate2" data-index="2" src="assets/wear-2.webp" alt="Model wearing Drift Shell in Light Grey" width="2048" height="1360" decoding="async" draggable="false">
         <img class="plate wear" id="wearPlate3" data-index="3" src="assets/wear-3.webp" alt="Model wearing Harbor Parka in Navy" width="2048" height="1360" decoding="async" draggable="false">
+        <img class="lookbook-face-overlay" id="lookbookFaceOverlay" alt="" hidden draggable="false">
       </div>
+    </div>
+
+    <!-- Full-Body Custom Outfit Stage Layer -->
+    <div class="custom-stage" id="customStage" hidden>
+      <canvas id="heroCustomCanvas" class="custom-stage__canvas" width="1024" height="1536" aria-label="Custom outfit studio preview"></canvas>
     </div>
 
     <!-- Product packshot rail (z-index 2) -->
@@ -83,16 +130,35 @@
 
     <!-- Left copy column (z-index 3) -->
     <section class="copy" id="copyCol" aria-label="Active outerwear product">
-      <p class="eyebrow">NEW SEASON</p>
+      <p class="eyebrow" id="heroEyebrow" data-i18n="hero.eyebrow">NEW SEASON</p>
       <h1 class="title-mask" id="titleMask"><span class="title-text">Alpine Puffer</span></h1>
       <div class="price-mask" id="priceMask"><span class="price-text">$238.00</span></div>
-      <button type="button" class="shop-btn" id="shopNowBtn" aria-haspopup="dialog" aria-controls="detailsModal">
-        <span>Shop Now</span>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M2 8 h11"/>
-          <path d="M9 4 l4 4-4 4"/>
-        </svg>
-      </button>
+      <div class="copy-actions">
+        <button type="button" class="shop-btn" id="shopNowBtn" aria-haspopup="dialog" aria-controls="detailsModal">
+          <span data-i18n="hero.shopNow">Shop Now</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 8 h11"/>
+            <path d="M9 4 l4 4-4 4"/>
+          </svg>
+        </button>
+
+        <button type="button" class="shop-btn" id="customEditBtn" hidden aria-haspopup="dialog" aria-controls="studioModal">
+          <span data-i18n="hero.openStudio">Open Try-On Studio</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 8 h11"/>
+            <path d="M9 4 l4 4-4 4"/>
+          </svg>
+        </button>
+
+        <button type="button" class="shop-btn shop-btn--ghost" id="customDownloadBtn" hidden>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.5 v7.5"/>
+            <path d="M5 7.5 L8 10.5 L11 7.5"/>
+            <path d="M2.5 13 h11"/>
+          </svg>
+          <span data-i18n="hero.downloadMockup">Download PNG</span>
+        </button>
+      </div>
     </section>
 
     <!-- Pagination dashes -->
@@ -121,7 +187,24 @@
           <path d="M3.5 5.5 h9 l-.7 8 h-7.6 z"/>
           <path d="M6 7 V4.6 a2 2 0 0 1 4 0 V7"/>
         </svg>
-        <span>Add to cart</span>
+        <span data-i18n="hero.addToCart">Add to cart</span>
+      </button>
+    </div>
+
+    <!-- Custom Outfit Quick Bar (shown in Custom Outfit stage mode) -->
+    <div class="cart-pill cart-pill--custom" id="customPill" role="region" aria-label="Custom outfit quick bar" hidden>
+      <div class="pill-thumb pill-thumb--custom" aria-hidden="true">
+        <canvas id="customPillThumb" width="64" height="96"></canvas>
+      </div>
+      <div class="pill-meta">
+        <div class="pill-name" id="customPillName" data-i18n="hero.customTitle">Custom Outfit</div>
+        <div class="pill-sub" id="customPillSub" data-i18n="hero.customSub">Personal Try-On</div>
+      </div>
+      <button type="button" class="pill-add-btn" id="customPillEditBtn" aria-haspopup="dialog" aria-controls="studioModal">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11.5 2.5 l2 2 -8 8 H3.5 v-2 Z"/>
+        </svg>
+        <span data-i18n="character.editStudio">Edit Outfit</span>
       </button>
     </div>
 
@@ -134,7 +217,7 @@
       </button>
 
       <span class="drag-hint" id="dragHint" aria-hidden="true">
-        <span>Drag to explore</span>
+        <span data-i18n="hero.dragHint">Drag to explore</span>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2 8 h11"/>
           <path d="M9 4 l4 4-4 4"/>
@@ -176,10 +259,10 @@
     >
       <div class="demo-modal__header">
         <div>
-          <p class="demo-modal__eyebrow">NEW SEASON · OUTERWEAR</p>
-          <h2 class="demo-modal__title" id="collectionsModalTitle">Collections</h2>
+          <p class="demo-modal__eyebrow" data-i18n="collections.eyebrow">NEW SEASON · OUTERWEAR</p>
+          <h2 class="demo-modal__title" id="collectionsModalTitle" data-i18n="collections.title">Collections</h2>
         </div>
-        <button type="button" class="demo-modal__close" data-close-modal="collections" aria-label="Close Collections dialog">
+        <button type="button" class="demo-modal__close" data-close-modal="collections" id="closeCollectionsBtn" aria-label="Close Collections dialog">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
             <path d="M4.5 4.5 L13.5 13.5 M13.5 4.5 L4.5 13.5"/>
           </svg>
@@ -202,10 +285,10 @@
     >
       <div class="demo-modal__header">
         <div>
-          <p class="demo-modal__eyebrow">PRODUCT DETAILS</p>
+          <p class="demo-modal__eyebrow" data-i18n="details.eyebrow">PRODUCT DETAILS</p>
           <h2 class="demo-modal__title" id="detailsModalTitle">Alpine Puffer Jacket</h2>
         </div>
-        <button type="button" class="demo-modal__close" data-close-modal="details" aria-label="Close Product Details dialog">
+        <button type="button" class="demo-modal__close" data-close-modal="details" id="closeDetailsBtn" aria-label="Close Product Details dialog">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
             <path d="M4.5 4.5 L13.5 13.5 M13.5 4.5 L4.5 13.5"/>
           </svg>
@@ -224,7 +307,7 @@
 
           <div class="details-size-block">
             <div class="details-size-header">
-              <span id="sizeGroupLabel" class="details-size-label">Select size</span>
+              <span id="sizeGroupLabel" class="details-size-label" data-i18n="details.selectSize">Select size</span>
               <span class="details-size-selected" id="detailsSizeSelected">Size: M</span>
             </div>
             <div class="size-grid" id="sizeGrid" role="radiogroup" aria-labelledby="sizeGroupLabel">
@@ -241,10 +324,10 @@
               <path d="M3.5 5.5 h9 l-.7 8 h-7.6 z"/>
               <path d="M6 7 V4.6 a2 2 0 0 1 4 0 V7"/>
             </svg>
-            <span>Add to cart</span>
+            <span data-i18n="details.addToCart">Add to cart</span>
           </button>
 
-          <p class="demo-notice">Demonstration storefront — selections are saved in your browser bag only. No real payment or order is sent.</p>
+          <p class="demo-notice" data-i18n="details.notice">Demonstration storefront — selections are saved in your browser bag only. No real payment or order is sent.</p>
         </div>
       </div>
     </div>
@@ -261,27 +344,454 @@
     >
       <div class="demo-modal__header">
         <div>
-          <p class="demo-modal__eyebrow">LOCAL DEMO BAG</p>
-          <h2 class="demo-modal__title" id="bagModalTitle">Shopping Bag</h2>
+          <p class="demo-modal__eyebrow" data-i18n="bag.eyebrow">LOCAL DEMO BAG</p>
+          <h2 class="demo-modal__title" id="bagModalTitle" data-i18n="bag.title">Shopping Bag</h2>
         </div>
-        <button type="button" class="demo-modal__close" data-close-modal="bag" aria-label="Close Shopping Bag dialog">
+        <button type="button" class="demo-modal__close" data-close-modal="bag" id="closeBagBtn" aria-label="Close Shopping Bag dialog">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
             <path d="M4.5 4.5 L13.5 13.5 M13.5 4.5 L4.5 13.5"/>
           </svg>
         </button>
       </div>
       <div class="bag-demo-banner">
-        <strong>Demonstration only:</strong> Bag items stay in your browser's local storage. No real payment or order is sent.
+        <strong data-i18n="bag.bannerStrong">Demonstration only:</strong>
+        <span data-i18n="bag.bannerText">Bag items stay in your browser's local storage. No real payment or order is sent.</span>
       </div>
       <div class="demo-modal__body bag-body" id="bagBody"></div>
       <div class="bag-footer" id="bagFooter">
         <div class="bag-subtotal-row">
-          <span class="bag-subtotal-label">Subtotal</span>
+          <span class="bag-subtotal-label" data-i18n="bag.subtotal">Subtotal</span>
           <span class="bag-subtotal-value" id="bagSubtotal">$0.00</span>
         </div>
         <div class="bag-footer-actions">
-          <button type="button" class="bag-secondary-btn" id="bagContinueBtn">Continue exploring</button>
-          <button type="button" class="bag-clear-btn" id="bagClearBtn" hidden>Clear bag</button>
+          <button type="button" class="bag-secondary-btn" id="bagContinueBtn" data-i18n="bag.continueBtn">Continue exploring</button>
+          <button type="button" class="bag-clear-btn" id="bagClearBtn" data-i18n="bag.clearBtn" hidden>Clear bag</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Language EN/ID, Model Character, Auto-Rotation, Studio & Reset) -->
+  <div class="demo-modal-backdrop" id="settingsBackdrop" hidden>
+    <div
+      class="demo-modal demo-modal--settings"
+      id="settingsModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settingsModalTitle"
+    >
+      <div class="demo-modal__header">
+        <div>
+          <p class="demo-modal__eyebrow" data-i18n="settings.eyebrow">PREFERENCES</p>
+          <h2 class="demo-modal__title" id="settingsModalTitle" data-i18n="settings.title">Settings</h2>
+        </div>
+        <button type="button" class="demo-modal__close" data-close-modal="settings" id="closeSettingsBtn" aria-label="Close Settings dialog">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4.5 4.5 L13.5 13.5 M13.5 4.5 L4.5 13.5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="demo-modal__body settings-body">
+        <!-- Language Toggle EN / ID -->
+        <div class="setting-row">
+          <div class="setting-row__info">
+            <h3 class="setting-row__title" data-i18n="settings.languageLabel">Language</h3>
+            <p class="setting-row__desc" data-i18n="settings.languageDesc">Switch interface language between English and Bahasa Indonesia.</p>
+          </div>
+          <div class="segmented-control" id="settingsLangGroup" role="group" aria-label="Language">
+            <button type="button" class="segmented-control__btn is-active" data-lang="en" aria-pressed="true">EN · English</button>
+            <button type="button" class="segmented-control__btn" data-lang="id" aria-pressed="false">ID · Indonesia</button>
+          </div>
+        </div>
+
+        <!-- Default Model Character (Male / Female) -->
+        <div class="setting-row">
+          <div class="setting-row__info">
+            <h3 class="setting-row__title" data-i18n="settings.modelLabel">Model Character</h3>
+            <p class="setting-row__desc" data-i18n="settings.modelDesc">Choose the default studio lookbook model.</p>
+          </div>
+          <div class="segmented-control" id="settingsModelGroup" role="group" aria-label="Model Character">
+            <button type="button" class="segmented-control__btn is-active" data-model-gender="male" aria-pressed="true" data-i18n="settings.maleModel">Male Model</button>
+            <button type="button" class="segmented-control__btn" data-model-gender="female" aria-pressed="false" data-i18n="settings.femaleModel">Female Model</button>
+          </div>
+        </div>
+
+        <!-- Auto Rotation Toggle -->
+        <div class="setting-row">
+          <div class="setting-row__info">
+            <h3 class="setting-row__title" data-i18n="settings.motionLabel">Automatic Rotation</h3>
+            <p class="setting-row__desc" id="settingsMotionDesc" data-i18n="settings.motionDesc">Cycle through outerwear silhouettes automatically on the hero stage.</p>
+          </div>
+          <div class="segmented-control" id="settingsMotionGroup" role="group" aria-label="Automatic Rotation">
+            <button type="button" class="segmented-control__btn is-active" data-motion="on" aria-pressed="true" data-i18n="settings.motionOn">On</button>
+            <button type="button" class="segmented-control__btn" data-motion="off" aria-pressed="false" data-i18n="settings.motionOff">Paused</button>
+          </div>
+        </div>
+
+        <!-- Try-On Studio Quick Launcher -->
+        <div class="setting-card">
+          <div class="setting-card__text">
+            <h3 class="setting-row__title" data-i18n="settings.studioShortcutTitle">Character &amp; Outfit Upload Studio</h3>
+            <p class="setting-row__desc" data-i18n="settings.studioShortcutDesc">Upload a full character photo or face portrait, plus shirt, pants, and shoes samples.</p>
+          </div>
+          <button type="button" class="setting-primary-btn" id="settingsOpenStudioBtn" data-i18n="settings.studioShortcutBtn">Open Try-On Studio</button>
+        </div>
+
+        <!-- Reset Custom Uploads & About -->
+        <div class="setting-row setting-row--compact">
+          <div class="setting-row__info">
+            <h3 class="setting-row__title" data-i18n="settings.resetLabel">Custom Try-On Data</h3>
+            <p class="setting-row__desc" data-i18n="settings.resetDesc">Remove all uploaded character, face, shirt, pants, and shoes images from this browser.</p>
+          </div>
+          <button type="button" class="bag-clear-btn" id="settingsResetStudioBtn" data-i18n="settings.resetBtn">Reset Custom Uploads</button>
+        </div>
+
+        <div class="settings-footer-link">
+          <button type="button" class="text-link-btn" id="settingsOpenAboutBtn" data-i18n="settings.aboutBtn">About this demo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Virtual Try-On Studio Modal (Upload Character / Face, Shirt, Pants, Shoes) -->
+  <div class="demo-modal-backdrop" id="studioBackdrop" hidden>
+    <div
+      class="demo-modal demo-modal--studio"
+      id="studioModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="studioModalTitle"
+    >
+      <div class="demo-modal__header">
+        <div>
+          <p class="demo-modal__eyebrow" data-i18n="studio.eyebrow">VIRTUAL TRY-ON STUDIO</p>
+          <h2 class="demo-modal__title" id="studioModalTitle" data-i18n="studio.title">Character &amp; Outfit Studio</h2>
+        </div>
+        <button type="button" class="demo-modal__close" data-close-modal="studio" id="closeStudioBtn" aria-label="Close Try-On Studio dialog">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4.5 4.5 L13.5 13.5 M13.5 4.5 L4.5 13.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="studio-layout">
+        <!-- Left: Live Interactive Full-Body Preview -->
+        <div class="studio-preview-col">
+          <div class="studio-preview-top">
+            <span class="studio-field-label" data-i18n="studio.baseModelLabel">Base Character</span>
+            <div class="segmented-control segmented-control--sm" id="studioGenderGroup" role="group" aria-label="Base Character">
+              <button type="button" class="segmented-control__btn is-active" data-studio-gender="male" aria-pressed="true" data-i18n="character.male">Male</button>
+              <button type="button" class="segmented-control__btn" data-studio-gender="female" aria-pressed="false" data-i18n="character.female">Female</button>
+            </div>
+          </div>
+
+          <div class="studio-canvas-wrap" id="studioCanvasWrap">
+            <canvas id="studioCanvas" class="studio-canvas" width="1024" height="1536"></canvas>
+            <span class="studio-canvas-hint" id="studioCanvasHint" data-i18n="studio.previewHint">Drag active layer on canvas to reposition</span>
+          </div>
+
+          <div class="studio-preview-actions">
+            <button type="button" class="bag-clear-btn studio-btn-sm" id="studioClearAllBtn" data-i18n="studio.clearAll">Clear All</button>
+            <button type="button" class="bag-clear-btn studio-btn-sm" id="studioDownloadBtn">
+              <span data-i18n="studio.downloadPng">Download PNG</span>
+            </button>
+            <button type="button" class="bag-secondary-btn studio-btn-sm" id="studioApplyBtn" data-i18n="studio.applyStage">Apply to Stage</button>
+          </div>
+        </div>
+
+        <!-- Right: Category Tabs, Upload Dropzones & Fit Controls -->
+        <div class="studio-controls-col">
+          <div class="studio-tabs" id="studioTabs" role="tablist" aria-label="Try-on categories">
+            <button type="button" class="studio-tab is-active" data-studio-tab="character" role="tab" aria-selected="true">
+              <span data-i18n="studio.tabCharacter">Character / Face</span>
+              <span class="studio-tab__dot" data-dot-for="character" hidden></span>
+            </button>
+            <button type="button" class="studio-tab" data-studio-tab="top" role="tab" aria-selected="false">
+              <span data-i18n="studio.tabTop">Shirt / Top</span>
+              <span class="studio-tab__dot" data-dot-for="top" hidden></span>
+            </button>
+            <button type="button" class="studio-tab" data-studio-tab="pants" role="tab" aria-selected="false">
+              <span data-i18n="studio.tabPants">Pants</span>
+              <span class="studio-tab__dot" data-dot-for="pants" hidden></span>
+            </button>
+            <button type="button" class="studio-tab" data-studio-tab="shoes" role="tab" aria-selected="false">
+              <span data-i18n="studio.tabShoes">Shoes</span>
+              <span class="studio-tab__dot" data-dot-for="shoes" hidden></span>
+            </button>
+          </div>
+
+          <div class="studio-panel-scroll" id="studioPanelScroll">
+            <!-- Panel 1: Character / Face Upload -->
+            <div class="studio-panel" id="studioPanelCharacter" data-panel="character">
+              <div class="studio-field">
+                <span class="studio-field-label" data-i18n="studio.charModeLabel">Character Upload Mode</span>
+                <div class="segmented-control segmented-control--3" id="charModeGroup" role="group">
+                  <button type="button" class="segmented-control__btn is-active" data-char-upload-mode="studio" aria-pressed="true" data-i18n="studio.modeStudioModel">Studio Model</button>
+                  <button type="button" class="segmented-control__btn" data-char-upload-mode="face" aria-pressed="false" data-i18n="studio.modeFaceOverlay">Face Photo</button>
+                  <button type="button" class="segmented-control__btn" data-char-upload-mode="full" aria-pressed="false" data-i18n="studio.modeFullCharacter">Character Photo</button>
+                </div>
+              </div>
+
+              <!-- Upload Face Photo Dropzone -->
+              <div class="studio-upload-block" id="uploadBlockFace">
+                <div class="studio-upload-head">
+                  <h3 class="studio-block-title" data-i18n="studio.uploadFaceTitle">Upload Character Face</h3>
+                  <span class="studio-status-pill" id="statusFace" data-i18n="studio.statusNoFile">No file uploaded yet</span>
+                </div>
+                <p class="studio-block-hint" data-i18n="studio.uploadFaceHint">Front-facing portrait photo (JPG, PNG, WEBP). Softly blended onto the selected male or female model.</p>
+                <div class="studio-dropzone" data-upload-slot="face" tabindex="0" role="button">
+                  <input type="file" accept="image/*" class="studio-file-input" id="inputFace" aria-label="Upload character face photo">
+                  <div class="studio-dropzone__empty" id="emptyFace">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="9" r="3.5"/>
+                      <path d="M5.5 19.5c1.1-3.2 3.5-4.8 6.5-4.8s5.4 1.6 6.5 4.8"/>
+                    </svg>
+                    <span data-i18n="studio.dropOrBrowse">Click to upload or drag &amp; drop image</span>
+                  </div>
+                  <div class="studio-dropzone__preview" id="previewFace" hidden>
+                    <img id="thumbFace" alt="">
+                    <div class="studio-dropzone__meta">
+                      <span class="studio-filename" id="nameFace"></span>
+                      <div class="studio-dropzone__btns">
+                        <button type="button" class="studio-mini-btn" data-trigger-upload="face" data-i18n="studio.replaceImage">Replace image</button>
+                        <button type="button" class="studio-mini-btn studio-mini-btn--danger" data-remove-slot="face" data-i18n="studio.removeImage">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Upload Full Character Photo Dropzone -->
+              <div class="studio-upload-block" id="uploadBlockCharacter">
+                <div class="studio-upload-head">
+                  <h3 class="studio-block-title" data-i18n="studio.uploadCharTitle">Upload Full Character Photo</h3>
+                  <span class="studio-status-pill" id="statusCharacter" data-i18n="studio.statusNoFile">No file uploaded yet</span>
+                </div>
+                <p class="studio-block-hint" data-i18n="studio.uploadCharHint">Full-body or portrait character photo (JPG, PNG, WEBP) used as the base canvas.</p>
+                <div class="studio-dropzone" data-upload-slot="character" tabindex="0" role="button">
+                  <input type="file" accept="image/*" class="studio-file-input" id="inputCharacter" aria-label="Upload full character photo">
+                  <div class="studio-dropzone__empty" id="emptyCharacter">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="4" y="3.5" width="16" height="17" rx="2"/>
+                      <circle cx="12" cy="9" r="2.2"/>
+                      <path d="M8.5 17.5c.8-2.4 2.1-3.6 3.5-3.6s2.7 1.2 3.5 3.6"/>
+                    </svg>
+                    <span data-i18n="studio.dropOrBrowse">Click to upload or drag &amp; drop image</span>
+                  </div>
+                  <div class="studio-dropzone__preview" id="previewCharacter" hidden>
+                    <img id="thumbCharacter" alt="">
+                    <div class="studio-dropzone__meta">
+                      <span class="studio-filename" id="nameCharacter"></span>
+                      <div class="studio-dropzone__btns">
+                        <button type="button" class="studio-mini-btn" data-trigger-upload="character" data-i18n="studio.replaceImage">Replace image</button>
+                        <button type="button" class="studio-mini-btn studio-mini-btn--danger" data-remove-slot="character" data-i18n="studio.removeImage">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Shirt / Top Upload -->
+            <div class="studio-panel" id="studioPanelTop" data-panel="top" hidden>
+              <div class="studio-upload-block">
+                <div class="studio-upload-head">
+                  <h3 class="studio-block-title" data-i18n="studio.uploadTopTitle">Upload Shirt / Top Sample</h3>
+                  <span class="studio-status-pill" id="statusTop" data-i18n="studio.statusNoFile">No file uploaded yet</span>
+                </div>
+                <p class="studio-block-hint" data-i18n="studio.uploadTopHint">Upload a shirt, t-shirt, blouse, or jacket image. White/solid backgrounds are removed automatically.</p>
+                <div class="studio-dropzone" data-upload-slot="top" tabindex="0" role="button">
+                  <input type="file" accept="image/*" class="studio-file-input" id="inputTop" aria-label="Upload shirt or top sample">
+                  <div class="studio-dropzone__empty" id="emptyTop">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 4.5 L4 7.5 L6.2 11 L8 9.8 V19.5 h8 V9.8 l1.8 1.2 L20 7.5 L16 4.5 a4 4 0 0 1-8 0 Z"/>
+                    </svg>
+                    <span data-i18n="studio.dropOrBrowse">Click to upload or drag &amp; drop image</span>
+                  </div>
+                  <div class="studio-dropzone__preview" id="previewTop" hidden>
+                    <img id="thumbTop" alt="">
+                    <div class="studio-dropzone__meta">
+                      <span class="studio-filename" id="nameTop"></span>
+                      <div class="studio-dropzone__btns">
+                        <button type="button" class="studio-mini-btn" data-trigger-upload="top" data-i18n="studio.replaceImage">Replace image</button>
+                        <button type="button" class="studio-mini-btn studio-mini-btn--danger" data-remove-slot="top" data-i18n="studio.removeImage">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Pants Upload -->
+            <div class="studio-panel" id="studioPanelPants" data-panel="pants" hidden>
+              <div class="studio-upload-block">
+                <div class="studio-upload-head">
+                  <h3 class="studio-block-title" data-i18n="studio.uploadPantsTitle">Upload Pants / Bottoms Sample</h3>
+                  <span class="studio-status-pill" id="statusPants" data-i18n="studio.statusNoFile">No file uploaded yet</span>
+                </div>
+                <p class="studio-block-hint" data-i18n="studio.uploadPantsHint">Upload trousers, jeans, or skirt image. White/solid backgrounds are removed automatically.</p>
+                <div class="studio-dropzone" data-upload-slot="pants" tabindex="0" role="button">
+                  <input type="file" accept="image/*" class="studio-file-input" id="inputPants" aria-label="Upload pants sample">
+                  <div class="studio-dropzone__empty" id="emptyPants">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M7 4 h10 l1 16 h-4.5 l-1.5-9.5 L10.5 20 H6 Z"/>
+                    </svg>
+                    <span data-i18n="studio.dropOrBrowse">Click to upload or drag &amp; drop image</span>
+                  </div>
+                  <div class="studio-dropzone__preview" id="previewPants" hidden>
+                    <img id="thumbPants" alt="">
+                    <div class="studio-dropzone__meta">
+                      <span class="studio-filename" id="namePants"></span>
+                      <div class="studio-dropzone__btns">
+                        <button type="button" class="studio-mini-btn" data-trigger-upload="pants" data-i18n="studio.replaceImage">Replace image</button>
+                        <button type="button" class="studio-mini-btn studio-mini-btn--danger" data-remove-slot="pants" data-i18n="studio.removeImage">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Shoes Upload -->
+            <div class="studio-panel" id="studioPanelShoes" data-panel="shoes" hidden>
+              <div class="studio-upload-block">
+                <div class="studio-upload-head">
+                  <h3 class="studio-block-title" data-i18n="studio.uploadShoesTitle">Upload Shoes Sample</h3>
+                  <span class="studio-status-pill" id="statusShoes" data-i18n="studio.statusNoFile">No file uploaded yet</span>
+                </div>
+                <p class="studio-block-hint" data-i18n="studio.uploadShoesHint">Upload a pair of shoes or a single shoe photo. Enable auto-mirror for single-shoe shots.</p>
+                <div class="studio-dropzone" data-upload-slot="shoes" tabindex="0" role="button">
+                  <input type="file" accept="image/*" class="studio-file-input" id="inputShoes" aria-label="Upload shoes sample">
+                  <div class="studio-dropzone__empty" id="emptyShoes">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 15.5 c0-2 .6-5.5 1.8-6.8 c1 1.6 2.8 2.3 4.8 1.4 l2.4 2.8 c2.2.7 5 .9 6.5 2 c.6.5.5 2.1-.5 2.6 H4.8 C4.2 17.5 4 16.5 4 15.5 Z"/>
+                    </svg>
+                    <span data-i18n="studio.dropOrBrowse">Click to upload or drag &amp; drop image</span>
+                  </div>
+                  <div class="studio-dropzone__preview" id="previewShoes" hidden>
+                    <img id="thumbShoes" alt="">
+                    <div class="studio-dropzone__meta">
+                      <span class="studio-filename" id="nameShoes"></span>
+                      <div class="studio-dropzone__btns">
+                        <button type="button" class="studio-mini-btn" data-trigger-upload="shoes" data-i18n="studio.replaceImage">Replace image</button>
+                        <button type="button" class="studio-mini-btn studio-mini-btn--danger" data-remove-slot="shoes" data-i18n="studio.removeImage">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Fine-Tune Sliders for Active Layer -->
+            <div class="studio-adjustments" id="studioAdjustments" hidden>
+              <div class="studio-adjustments__header">
+                <h3 class="studio-block-title" data-i18n="studio.adjustTitle">Fine-tune placement</h3>
+                <div class="studio-adjustments__tools">
+                  <label class="studio-check">
+                    <input type="checkbox" id="ctrlVisible" checked>
+                    <span data-i18n="studio.layerVisible">Show layer</span>
+                  </label>
+                  <button type="button" class="studio-mini-btn" id="ctrlResetLayer" data-i18n="studio.resetLayer">Reset fit</button>
+                </div>
+              </div>
+
+              <!-- Garment Background Removal Controls (Top, Pants, Shoes) -->
+              <div class="studio-bg-row" id="ctrlBgBlock" hidden>
+                <label class="studio-check">
+                  <input type="checkbox" id="ctrlAutoBg" checked>
+                  <span data-i18n="studio.autoBgRemove">Auto remove background</span>
+                </label>
+                <div class="studio-slider-row" id="ctrlBgTolRow">
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.bgTolerance">Background sensitivity</span>
+                    <output id="valBgTol">34</output>
+                  </div>
+                  <input type="range" id="ctrlBgTol" min="10" max="75" step="1" value="34">
+                </div>
+              </div>
+
+              <!-- Shoe Pair / Mirror Mode Controls -->
+              <div class="studio-shoe-row" id="ctrlShoeBlock" hidden>
+                <div class="studio-field">
+                  <span class="studio-field-label" data-i18n="studio.shoePairMode">Shoes layout</span>
+                  <div class="segmented-control segmented-control--sm" id="shoePairGroup" role="group">
+                    <button type="button" class="segmented-control__btn is-active" data-shoe-pair="pair" aria-pressed="true" data-i18n="studio.shoePairFull">Pair photo</button>
+                    <button type="button" class="segmented-control__btn" data-shoe-pair="mirror" aria-pressed="false" data-i18n="studio.shoePairMirror">Mirror single shoe</button>
+                  </div>
+                </div>
+                <div class="studio-slider-row" id="ctrlShoeSpacingRow" hidden>
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.shoeSpacing">Foot spacing</span>
+                    <output id="valShoeSpacing">13.5%</output>
+                  </div>
+                  <input type="range" id="ctrlShoeSpacing" min="4" max="30" step="0.5" value="13.5">
+                </div>
+              </div>
+
+              <!-- Core Position & Scale Sliders -->
+              <div class="studio-sliders-grid">
+                <div class="studio-slider-row">
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.scale">Scale</span>
+                    <output id="valScale">42%</output>
+                  </div>
+                  <input type="range" id="ctrlScale" min="6" max="150" step="0.5" value="42">
+                </div>
+
+                <div class="studio-slider-row">
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.posX">Horizontal (X)</span>
+                    <output id="valX">50%</output>
+                  </div>
+                  <input type="range" id="ctrlX" min="5" max="95" step="0.5" value="50">
+                </div>
+
+                <div class="studio-slider-row">
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.posY">Vertical (Y)</span>
+                    <output id="valY">36%</output>
+                  </div>
+                  <input type="range" id="ctrlY" min="5" max="96" step="0.5" value="36">
+                </div>
+
+                <div class="studio-slider-row">
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.rotation">Rotation</span>
+                    <output id="valRotation">0°</output>
+                  </div>
+                  <input type="range" id="ctrlRotation" min="-35" max="35" step="1" value="0">
+                </div>
+
+                <div class="studio-slider-row">
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.opacity">Opacity</span>
+                    <output id="valOpacity">100%</output>
+                  </div>
+                  <input type="range" id="ctrlOpacity" min="20" max="100" step="1" value="100">
+                </div>
+
+                <!-- Face-only Blend Controls -->
+                <div class="studio-slider-row" id="ctrlFeatherRow" hidden>
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.feather">Edge blend</span>
+                    <output id="valFeather">32%</output>
+                  </div>
+                  <input type="range" id="ctrlFeather" min="5" max="75" step="1" value="32">
+                </div>
+
+                <div class="studio-slider-row" id="ctrlBrightnessRow" hidden>
+                  <div class="studio-slider-label">
+                    <span data-i18n="studio.brightness">Tone brightness</span>
+                    <output id="valBrightness">100%</output>
+                  </div>
+                  <input type="range" id="ctrlBrightness" min="65" max="135" step="1" value="100">
+                </div>
+              </div>
+            </div>
+
+            <p class="studio-tip" data-i18n="studio.presetNote">Tip: Use clean front-facing garment photos on light or plain backgrounds for the cleanest automatic cutout.</p>
+            <p class="demo-notice" data-i18n="studio.savedLocally">Saved locally in your browser. Photos never leave your device.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -298,38 +808,21 @@
     >
       <div class="demo-modal__header">
         <div>
-          <p class="demo-modal__eyebrow">DEMO INFORMATION</p>
-          <h2 class="demo-modal__title" id="aboutModalTitle">About this demo</h2>
+          <p class="demo-modal__eyebrow" data-i18n="about.eyebrow">DEMO INFORMATION</p>
+          <h2 class="demo-modal__title" id="aboutModalTitle" data-i18n="about.title">About this demo</h2>
         </div>
-        <button type="button" class="demo-modal__close" data-close-modal="about" aria-label="Close About this demo dialog">
+        <button type="button" class="demo-modal__close" data-close-modal="about" id="closeAboutBtn" aria-label="Close About this demo dialog">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
             <path d="M4.5 4.5 L13.5 13.5 M13.5 4.5 L4.5 13.5"/>
           </svg>
         </button>
       </div>
-      <div class="demo-modal__body about-body">
-        <p>
-          <strong>Fashion Live Mockup</strong> is an interactive menswear outerwear storefront showcase built with static HTML, CSS, and vanilla JavaScript using the Web Animations API.
-        </p>
-        <h3>Pre-rendered studio imagery</h3>
-        <p>
-          Each look uses pre-rendered studio photography plates paired with a 2×2 transparent ghost-mannequin packshot sprite sheet. Garment swaps animate a packshot glide onto the model's torso while cross-dissolving between pre-rendered worn plates. No personal-photo uploads, camera capture, or live AI try-on processing occurs.
-        </p>
-        <h3>Controls</h3>
-        <ul class="about-list">
-          <li><strong>Scroll wheel / Trackpad:</strong> Step forward (down) or backward (up) one jacket per gesture.</li>
-          <li><strong>Drag or Swipe:</strong> Drag horizontally or swipe vertically on the studio stage.</li>
-          <li><strong>Keyboard:</strong> Use Arrow keys or Page Up / Page Down to step jackets; Escape closes dialogs.</li>
-          <li><strong>Buttons &amp; Rail:</strong> Click any packshot on the right rail, pagination dashes, Previous/Next controls, or Pause/Play.</li>
-          <li><strong>Collections &amp; Bag:</strong> Browse all four looks in Collections, choose sizes XS–XL in Product Details, and manage items in the browser-local demo bag.</li>
-        </ul>
-        <p class="demo-notice">
-          This is a static interface demonstration with no account sign-in, backend server, or checkout processing.
-        </p>
-      </div>
+      <div class="demo-modal__body about-body" id="aboutBody"></div>
     </div>
   </div>
 
-  <script src="app.js?v=2" defer></script>
+  <script src="i18n.js?v=3" defer></script>
+  <script src="studio.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>
