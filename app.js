@@ -124,6 +124,7 @@
     document.getElementById("wearPlate2"),
     document.getElementById("wearPlate3")
   ];
+  const lookbookHeadMask = document.getElementById("lookbookHeadMask");
   const lookbookFaceOverlay = document.getElementById("lookbookFaceOverlay");
   const customStage = document.getElementById("customStage");
   const heroCustomCanvas = document.getElementById("heroCustomCanvas");
@@ -234,6 +235,7 @@
 
   // Studio modal DOM
   const studioGenderGroup = document.getElementById("studioGenderGroup");
+  const studioViewGroup = document.getElementById("studioViewGroup");
   const studioCanvasWrap = document.getElementById("studioCanvasWrap");
   const studioCanvas = document.getElementById("studioCanvas");
   const studioCanvasHint = document.getElementById("studioCanvasHint");
@@ -298,7 +300,10 @@
   // Studio fine-tune controls
   const studioAdjustments = document.getElementById("studioAdjustments");
   const ctrlVisible = document.getElementById("ctrlVisible");
+  const ctrlAutoMixBtn = document.getElementById("ctrlAutoMixBtn");
   const ctrlResetLayer = document.getElementById("ctrlResetLayer");
+  const ctrlFaceStyleBlock = document.getElementById("ctrlFaceStyleBlock");
+  const faceStyleGroup = document.getElementById("faceStyleGroup");
   const ctrlBgBlock = document.getElementById("ctrlBgBlock");
   const ctrlAutoBg = document.getElementById("ctrlAutoBg");
   const ctrlBgTolRow = document.getElementById("ctrlBgTolRow");
@@ -319,6 +324,18 @@
   const valRotation = document.getElementById("valRotation");
   const ctrlOpacity = document.getElementById("ctrlOpacity");
   const valOpacity = document.getElementById("valOpacity");
+  const ctrlSkinMatchRow = document.getElementById("ctrlSkinMatchRow");
+  const ctrlSkinMatch = document.getElementById("ctrlSkinMatch");
+  const valSkinMatch = document.getElementById("valSkinMatch");
+  const ctrlFaceZoomRow = document.getElementById("ctrlFaceZoomRow");
+  const ctrlFaceZoom = document.getElementById("ctrlFaceZoom");
+  const valFaceZoom = document.getElementById("valFaceZoom");
+  const ctrlFaceCropYRow = document.getElementById("ctrlFaceCropYRow");
+  const ctrlFaceCropY = document.getElementById("ctrlFaceCropY");
+  const valFaceCropY = document.getElementById("valFaceCropY");
+  const ctrlChinTrimRow = document.getElementById("ctrlChinTrimRow");
+  const ctrlChinTrim = document.getElementById("ctrlChinTrim");
+  const valChinTrim = document.getElementById("valChinTrim");
   const ctrlFeatherRow = document.getElementById("ctrlFeatherRow");
   const ctrlFeather = document.getElementById("ctrlFeather");
   const valFeather = document.getElementById("valFeather");
@@ -370,6 +387,7 @@
 
   // Studio UI state
   let activeStudioTab = "character"; // "character" | "top" | "pants" | "shoes"
+  let studioViewZoom = "full"; // "full" | "head"
   let studioCanvasDragging = false;
   let studioDragStartClientX = 0;
   let studioDragStartClientY = 0;
@@ -664,25 +682,22 @@
 
   function syncLookbookFaceOverlay() {
     if (!lookbookFaceOverlay) return;
-    if (!studio.hasCustomFace() || !studio.processed.face) {
+    const rect = studio.getFaceLookbookRect();
+    if (!rect || !studio.processed.face) {
       lookbookFaceOverlay.hidden = true;
+      if (lookbookHeadMask) lookbookHeadMask.hidden = true;
       return;
     }
     const tf = studio.transforms.face;
-    // Map full-body face transform offsets smoothly onto the 2048x1360 lookbook head position
-    const baseFaceX = 1014;
-    const baseFaceY = modelGender === "female" ? 286 : 278;
-    const dx = (tf.x - 50) * 14;
-    const dy = (tf.y - 14.7) * 16;
-    const scaleFactor = tf.scale / 13.8;
-    const w = 172 * scaleFactor;
-    const h = w * 1.22;
+    if (lookbookHeadMask) {
+      lookbookHeadMask.hidden = !studio.isReplaceHeadActive();
+    }
 
     lookbookFaceOverlay.src = studio.processed.face.dataUrl;
-    lookbookFaceOverlay.style.left = `${baseFaceX + dx}px`;
-    lookbookFaceOverlay.style.top = `${baseFaceY + dy}px`;
-    lookbookFaceOverlay.style.width = `${w}px`;
-    lookbookFaceOverlay.style.height = `${h}px`;
+    lookbookFaceOverlay.style.left = `${rect.x}px`;
+    lookbookFaceOverlay.style.top = `${rect.y}px`;
+    lookbookFaceOverlay.style.width = `${rect.w}px`;
+    lookbookFaceOverlay.style.height = `${rect.h}px`;
     lookbookFaceOverlay.style.opacity = String(Math.max(0, Math.min(1, (tf.opacity ?? 100) / 100)));
     lookbookFaceOverlay.style.transform = `translate(-50%, -50%) rotate(${tf.rotation}deg)`;
     lookbookFaceOverlay.hidden = false;
@@ -1771,12 +1786,25 @@
     return tab;
   }
 
+  function setStudioViewZoom(view) {
+    studioViewZoom = view === "head" ? "head" : "full";
+    if (studioViewGroup) {
+      studioViewGroup.querySelectorAll("[data-studio-view]").forEach((btn) => {
+        const act = btn.dataset.studioView === studioViewZoom;
+        btn.classList.toggle("is-active", act);
+        btn.setAttribute("aria-pressed", String(act));
+      });
+    }
+    renderStudioPreview();
+  }
+
   function renderStudioPreview() {
     const editSlot = getEditableSlotForTab();
     const hasActiveLayer = Boolean(editSlot && studio.processed[editSlot] && studio.transforms[editSlot].visible);
     studio.renderToCanvas(studioCanvas, {
       highlightSlot: editSlot,
-      showGuide: hasActiveLayer
+      showGuide: hasActiveLayer,
+      viewZoom: studioViewZoom
     });
     studioCanvasHint.hidden = !hasActiveLayer;
   }
@@ -1788,6 +1816,15 @@
       btn.classList.toggle("is-active", isActive);
       btn.setAttribute("aria-pressed", String(isActive));
     });
+
+    // View zoom buttons in Studio
+    if (studioViewGroup) {
+      studioViewGroup.querySelectorAll("[data-studio-view]").forEach((btn) => {
+        const act = btn.dataset.studioView === studioViewZoom;
+        btn.classList.toggle("is-active", act);
+        btn.setAttribute("aria-pressed", String(act));
+      });
+    }
 
     // Character mode buttons
     charModeGroup.querySelectorAll("[data-char-upload-mode]").forEach((btn) => {
@@ -1838,21 +1875,55 @@
 
     if (hasLayer) {
       const tf = studio.transforms[editSlot];
-      ctrlVisible.checked = Boolean(tf.visible);
+      const isFace = editSlot === "face";
+      const isHeadMode = isFace && tf.faceStyle === "head";
+      const isGarment = editSlot === "top" || editSlot === "pants" || editSlot === "shoes";
+      const isShoes = editSlot === "shoes";
 
-      // Scale range tailored to slot type
-      if (editSlot === "face") {
+      ctrlVisible.checked = Boolean(tf.visible);
+      ctrlAutoMixBtn.hidden = !isFace;
+      ctrlFaceStyleBlock.hidden = !isFace;
+
+      if (isFace) {
+        const faceStyle = tf.faceStyle === "head" ? "head" : "mix";
+        faceStyleGroup.querySelectorAll("[data-face-style]").forEach((btn) => {
+          const act = btn.dataset.faceStyle === faceStyle;
+          btn.classList.toggle("is-active", act);
+          btn.setAttribute("aria-pressed", String(act));
+        });
+      }
+
+      // Scale & Y ranges tailored cleanly to slot type
+      if (isFace) {
         ctrlScale.min = "6";
-        ctrlScale.max = "35";
+        ctrlScale.max = "30";
         ctrlScale.step = "0.2";
+        ctrlY.min = "6";
+        ctrlY.max = "35";
+        ctrlY.step = "0.2";
+        ctrlX.min = "30";
+        ctrlX.max = "70";
+        ctrlX.step = "0.2";
       } else if (editSlot === "character") {
         ctrlScale.min = "40";
         ctrlScale.max = "180";
         ctrlScale.step = "1";
+        ctrlY.min = "5";
+        ctrlY.max = "96";
+        ctrlY.step = "0.5";
+        ctrlX.min = "5";
+        ctrlX.max = "95";
+        ctrlX.step = "0.5";
       } else {
         ctrlScale.min = "10";
         ctrlScale.max = "110";
         ctrlScale.step = "0.5";
+        ctrlY.min = "5";
+        ctrlY.max = "96";
+        ctrlY.step = "0.5";
+        ctrlX.min = "5";
+        ctrlX.max = "95";
+        ctrlX.step = "0.5";
       }
 
       ctrlScale.value = String(tf.scale);
@@ -1870,18 +1941,17 @@
       ctrlOpacity.value = String(tf.opacity ?? 100);
       valOpacity.textContent = `${Math.round(tf.opacity ?? 100)}%`;
 
-      // Garment background removal controls (top, pants, shoes)
-      const isGarment = editSlot === "top" || editSlot === "pants" || editSlot === "shoes";
-      ctrlBgBlock.hidden = !isGarment;
-      if (isGarment) {
-        ctrlAutoBg.checked = Boolean(tf.autoBg);
-        ctrlBgTolRow.hidden = !tf.autoBg;
+      // Background removal controls (Garments AND Replace Head mode)
+      const showBgBlock = isGarment || isHeadMode;
+      ctrlBgBlock.hidden = !showBgBlock;
+      if (showBgBlock) {
+        ctrlAutoBg.checked = tf.autoBg !== false;
+        ctrlBgTolRow.hidden = tf.autoBg === false;
         ctrlBgTol.value = String(tf.bgTolerance ?? 34);
         valBgTol.textContent = String(tf.bgTolerance ?? 34);
       }
 
       // Shoe pair controls
-      const isShoes = editSlot === "shoes";
       ctrlShoeBlock.hidden = !isShoes;
       if (isShoes) {
         const pairMode = tf.pairMode === "mirror" ? "mirror" : "pair";
@@ -1895,13 +1965,25 @@
         valShoeSpacing.textContent = `${tf.spacing ?? 13.5}%`;
       }
 
-      // Face-only feather & brightness controls
-      const isFace = editSlot === "face";
-      ctrlFeatherRow.hidden = !isFace;
+      // Face-only Auto-Mix & Framing controls
+      ctrlSkinMatchRow.hidden = !isFace;
+      ctrlFaceZoomRow.hidden = !isFace;
+      ctrlFaceCropYRow.hidden = !isFace;
+      ctrlChinTrimRow.hidden = !isHeadMode;
+      ctrlFeatherRow.hidden = !(isFace && !isHeadMode);
       ctrlBrightnessRow.hidden = !isFace;
+
       if (isFace) {
-        ctrlFeather.value = String(tf.feather ?? 32);
-        valFeather.textContent = `${tf.feather ?? 32}%`;
+        ctrlSkinMatch.value = String(tf.skinMatch ?? 72);
+        valSkinMatch.textContent = `${tf.skinMatch ?? 72}%`;
+        ctrlFaceZoom.value = String(tf.cropZoom ?? 100);
+        valFaceZoom.textContent = `${tf.cropZoom ?? 100}%`;
+        ctrlFaceCropY.value = String(tf.cropShiftY ?? 0);
+        valFaceCropY.textContent = `${tf.cropShiftY ?? 0}%`;
+        ctrlChinTrim.value = String(tf.chinTrim ?? 18);
+        valChinTrim.textContent = `${tf.chinTrim ?? 18}%`;
+        ctrlFeather.value = String(tf.feather ?? 36);
+        valFeather.textContent = `${tf.feather ?? 36}%`;
         ctrlBrightness.value = String(tf.brightness ?? 100);
         valBrightness.textContent = `${tf.brightness ?? 100}%`;
       }
@@ -1921,6 +2003,12 @@
     Object.entries(studioPanels).forEach(([key, panel]) => {
       panel.hidden = key !== tab;
     });
+    // Automatically zoom to Face Close-Up when editing Face, and Full Body when editing garments
+    if (tab === "character" && studio.characterMode === "face" && studio.processed.face) {
+      studioViewZoom = "head";
+    } else if (tab !== "character") {
+      studioViewZoom = "full";
+    }
     syncStudioUI();
   }
 
@@ -1928,9 +2016,14 @@
     if (!file) return;
     try {
       await studio.uploadAsset(slot, file);
-      if (slot === "face" || slot === "character") {
+      if (slot === "face") {
+        studioViewZoom = "head";
+        setStudioTab("character");
+      } else if (slot === "character") {
+        studioViewZoom = "full";
         setStudioTab("character");
       } else {
+        studioViewZoom = "full";
         setStudioTab(slot);
       }
     } catch (_err) {
@@ -2119,13 +2212,27 @@
     });
   });
 
+  if (studioViewGroup) {
+    studioViewGroup.querySelectorAll("[data-studio-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setStudioViewZoom(btn.dataset.studioView);
+      });
+    });
+  }
+
   studioTabBtns.forEach((btn) => {
     btn.addEventListener("click", () => setStudioTab(btn.dataset.studioTab));
   });
 
   charModeGroup.querySelectorAll("[data-char-upload-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      studio.setCharacterMode(btn.dataset.charUploadMode);
+      const mode = btn.dataset.charUploadMode;
+      studio.setCharacterMode(mode);
+      if (mode === "face" && studio.processed.face) {
+        setStudioViewZoom("head");
+      } else if (mode === "full") {
+        setStudioViewZoom("full");
+      }
     });
   });
 
@@ -2194,14 +2301,27 @@
     if (slot) studio.updateTransform(slot, { visible: ctrlVisible.checked });
   });
 
+  ctrlAutoMixBtn.addEventListener("click", () => {
+    studio.autoMixFace();
+    setStudioViewZoom("head");
+  });
+
   ctrlResetLayer.addEventListener("click", () => {
     const slot = getEditableSlotForTab();
     if (slot) studio.resetLayerTransform(slot);
   });
 
+  faceStyleGroup.querySelectorAll("[data-face-style]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      studio.updateTransform("face", { faceStyle: btn.dataset.faceStyle });
+      setStudioViewZoom("head");
+    });
+  });
+
   ctrlAutoBg.addEventListener("change", () => {
     const slot = getEditableSlotForTab();
-    if (slot) studio.updateTransform(slot, { autoBg: ctrlAutoBg.checked }, true);
+    if (!slot) return;
+    studio.updateTransform(slot, { autoBg: ctrlAutoBg.checked }, slot !== "face");
   });
 
   ctrlBgTol.addEventListener("input", () => {
@@ -2211,7 +2331,7 @@
     if (bgTolDebounce !== null) window.clearTimeout(bgTolDebounce);
     bgTolDebounce = window.setTimeout(() => {
       bgTolDebounce = null;
-      studio.updateTransform(slot, { bgTolerance: Number(ctrlBgTol.value) }, true);
+      studio.updateTransform(slot, { bgTolerance: Number(ctrlBgTol.value) }, slot !== "face");
     }, 90);
   });
 
@@ -2261,6 +2381,26 @@
     studio.updateTransform(slot, { opacity: Number(ctrlOpacity.value) });
   });
 
+  ctrlSkinMatch.addEventListener("input", () => {
+    valSkinMatch.textContent = `${ctrlSkinMatch.value}%`;
+    studio.updateTransform("face", { skinMatch: Number(ctrlSkinMatch.value) });
+  });
+
+  ctrlFaceZoom.addEventListener("input", () => {
+    valFaceZoom.textContent = `${ctrlFaceZoom.value}%`;
+    studio.updateTransform("face", { cropZoom: Number(ctrlFaceZoom.value) });
+  });
+
+  ctrlFaceCropY.addEventListener("input", () => {
+    valFaceCropY.textContent = `${ctrlFaceCropY.value}%`;
+    studio.updateTransform("face", { cropShiftY: Number(ctrlFaceCropY.value) });
+  });
+
+  ctrlChinTrim.addEventListener("input", () => {
+    valChinTrim.textContent = `${ctrlChinTrim.value}%`;
+    studio.updateTransform("face", { chinTrim: Number(ctrlChinTrim.value) });
+  });
+
   ctrlFeather.addEventListener("input", () => {
     valFeather.textContent = `${ctrlFeather.value}%`;
     studio.updateTransform("face", { feather: Number(ctrlFeather.value) });
@@ -2271,7 +2411,7 @@
     studio.updateTransform("face", { brightness: Number(ctrlBrightness.value) });
   });
 
-  // Direct drag-on-canvas to reposition active layer
+  // Direct drag-on-canvas to reposition active layer (zoom-aware!)
   studioCanvas.addEventListener("pointerdown", (event) => {
     const slot = getEditableSlotForTab();
     if (!slot || !studio.processed[slot] || !studio.transforms[slot].visible) return;
@@ -2289,7 +2429,6 @@
     const slot = getEditableSlotForTab();
     if (!slot || !studio.transforms[slot]) return;
     const rect = studioCanvas.getBoundingClientRect();
-    // Compute rendered canvas size inside object-fit: contain box
     const aspect = 1024 / 1536;
     let drawW = rect.width;
     let drawH = rect.height;
@@ -2298,10 +2437,13 @@
     } else {
       drawH = rect.width / aspect;
     }
-    const dxPct = ((event.clientX - studioDragStartClientX) / Math.max(1, drawW)) * 100;
-    const dyPct = ((event.clientY - studioDragStartClientY) / Math.max(1, drawH)) * 100;
-    const nx = Math.max(5, Math.min(95, Math.round((studioDragStartPosX + dxPct) * 2) / 2));
-    const ny = Math.max(5, Math.min(96, Math.round((studioDragStartPosY + dyPct) * 2) / 2));
+    const viewConst = window.FASHION_STUDIO_CONSTANTS && window.FASHION_STUDIO_CONSTANTS.HEAD_ZOOM_VIEW;
+    const zoomScaleX = studioViewZoom === "head" && viewConst ? viewConst.sw / 1024 : 1;
+    const zoomScaleY = studioViewZoom === "head" && viewConst ? viewConst.sh / 1536 : 1;
+    const dxPct = ((event.clientX - studioDragStartClientX) / Math.max(1, drawW)) * 100 * zoomScaleX;
+    const dyPct = ((event.clientY - studioDragStartClientY) / Math.max(1, drawH)) * 100 * zoomScaleY;
+    const nx = Math.max(5, Math.min(95, Math.round((studioDragStartPosX + dxPct) * 5) / 5));
+    const ny = Math.max(5, Math.min(96, Math.round((studioDragStartPosY + dyPct) * 5) / 5));
     studio.updateTransform(slot, { x: nx, y: ny });
   });
 

@@ -127,14 +127,33 @@ body {
   opacity: 1;
 }
 
-.lookbook-face-overlay {
+.lookbook-head-mask {
   position: absolute;
-  left: 1014px;
-  top: 282px;
-  width: 178px;
-  height: 217px;
+  left: 1013px;
+  top: 242px;
+  width: 262px;
+  height: 246px;
   transform: translate(-50%, -50%);
   z-index: 3;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #dae2e6 0%,
+    #dae2e6 68%,
+    rgba(218, 226, 230, 0.96) 82%,
+    rgba(218, 226, 230, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.lookbook-face-overlay {
+  position: absolute;
+  left: 1013px;
+  top: 307px;
+  width: 150px;
+  height: 188px;
+  transform: translate(-50%, -50%);
+  z-index: 4;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
@@ -2216,6 +2235,17 @@ body {
   background: rgba(143, 45, 45, 0.07);
 }
 
+.studio-mini-btn--primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+
+.studio-mini-btn--primary:hover {
+  background: #243343;
+  border-color: #243343;
+}
+
 /* Fine-tune adjustments card */
 .studio-adjustments {
   padding: 14px;
@@ -2238,7 +2268,8 @@ body {
 .studio-adjustments__tools {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .studio-check {
@@ -2258,6 +2289,7 @@ body {
   cursor: pointer;
 }
 
+.studio-face-row,
 .studio-bg-row,
 .studio-shoe-row {
   display: flex;
